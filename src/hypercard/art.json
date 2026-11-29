@@ -1,0 +1,459 @@
+{
+  "icons": {
+    "johnHenry": "M7 0L10 0L10 1L11 1L11 2L12 2L12 3L13 3L13 8L12 8L12 6L11 6L11 5L10 5L10 6L9 6L9 7L8 7L8 9L7 9L7 12L8 12L8 15L9 15L9 17L13 17L13 22L14 22L14 26L13 26L13 23L7 23L7 22L5 22L5 21L4 21L4 11L3 11L3 12L2 12L2 13L0 13L0 11L1 11L1 10L2 10L2 9L3 9L3 6L4 6L4 5L7 5L7 4L8 4L8 2L7 2ZM18 5L23 5L23 6L24 6L24 7L25 7L25 13L24 13L24 16L31 16L31 17L23 17L23 18L22 18L22 19L19 19L19 17L13 17L13 16L18 16L18 15L17 15L17 14L16 14L16 7L17 7L17 6L18 6ZM31 17L32 17L32 28L31 28L31 29L30 29L30 31L29 31L29 32L12 32L12 31L13 31L13 30L14 30L14 26L15 26L15 30L24 30L24 29L25 29L25 27L26 27L26 25L27 25L27 20L28 20L28 18L31 18Z",
+    "house": "M8 7L25 7L25 8L26 8L26 9L27 9L27 10L28 10L28 11L29 11L29 12L30 12L30 13L31 13L31 14L30 14L30 25L3 25L3 15L1 15L1 14L2 14L2 13L3 13L3 14L4 14L4 24L15 24L15 14L14 14L14 13L13 13L13 12L12 12L12 11L11 11L11 10L10 10L10 9L9 9L9 8L8 8ZM8 8L8 9L7 9L7 8ZM13 8L13 10L14 10L14 11L16 11L16 8ZM8 9L9 9L9 10L8 10ZM7 9L7 10L6 10L6 9ZM7 10L8 10L8 11L7 11ZM6 10L6 11L5 11L5 10ZM6 11L7 11L7 12L6 12ZM5 11L5 12L4 12L4 11ZM5 12L6 12L6 13L5 13ZM4 12L4 13L3 13L3 12ZM4 13L5 13L5 14L4 14ZM16 14L16 24L22 24L22 20L25 20L25 24L29 24L29 14ZM6 15L8 15L8 18L6 18ZM11 15L13 15L13 18L11 18ZM18 15L20 15L20 18L18 18ZM22 15L24 15L24 18L22 18ZM26 15L28 15L28 18L26 18ZM6 20L8 20L8 23L6 23ZM11 20L13 20L13 23L11 23ZM18 20L20 20L20 23L18 23ZM26 20L28 20L28 23L26 23Z"
+  },
+  "title": {
+    "text": "- HEAR THE SONGS NOW -",
+    "x": 27,
+    "y": 18
+  },
+  "about": {
+    "x": 67,
+    "y": 289,
+    "width": 67,
+    "height": 44,
+    "words": [
+      {
+        "text": "About",
+        "x": 4,
+        "y": 8
+      },
+      {
+        "text": "This",
+        "x": 4,
+        "y": 20
+      },
+      {
+        "text": "Stack",
+        "x": 4,
+        "y": 32
+      }
+    ],
+    "figure": "M40 5L43 5L43 6L44 6L44 7L45 7L45 8L46 8L46 13L45 13L45 11L44 11L44 10L43 10L43 11L42 11L42 12L41 12L41 14L40 14L40 17L41 17L41 20L42 20L42 22L46 22L46 27L47 27L47 32L46 32L46 28L40 28L40 27L38 27L38 26L37 26L37 16L36 16L36 17L35 17L35 18L33 18L33 16L34 16L34 15L35 15L35 14L36 14L36 11L37 11L37 10L40 10L40 9L41 9L41 7L40 7ZM51 10L56 10L56 11L57 11L57 12L58 12L58 18L57 18L57 21L64 21L64 22L56 22L56 23L55 23L55 24L52 24L52 22L46 22L46 21L51 21L51 20L50 20L50 19L49 19L49 12L50 12L50 11L51 11ZM64 22L65 22L65 21L66 21L66 35L65 35L65 33L64 33L64 34L63 34L63 36L62 36L62 37L61 37L61 38L60 38L60 39L45 39L45 36L49 36L49 35L57 35L57 34L58 34L58 32L59 32L59 30L60 30L60 25L61 25L61 23L64 23ZM47 32L48 32L48 35L47 35ZM65 35L65 38L64 38L64 35ZM64 38L64 43L63 43L63 38ZM48 40L49 40L49 43L48 43Z"
+  },
+  "home": {
+    "x": 15,
+    "y": 289,
+    "width": 45,
+    "height": 44,
+    "icon": {
+      "x": 5,
+      "y": 5
+    }
+  },
+  "songs": [
+    {
+      "x": 143,
+      "y": 58,
+      "width": 111,
+      "height": 52,
+      "name": "A Self Called Nowhere",
+      "icon": {
+        "x": 39,
+        "y": 3
+      },
+      "label": {
+        "x": 5,
+        "y": 35
+      }
+    },
+    {
+      "x": 257,
+      "y": 58,
+      "width": 139,
+      "height": 52,
+      "name": "I Should Be Allowed To Think",
+      "icon": {
+        "x": 53,
+        "y": 3
+      },
+      "label": {
+        "x": 5,
+        "y": 35
+      }
+    },
+    {
+      "x": 399,
+      "y": 58,
+      "width": 104,
+      "height": 52,
+      "name": "O, Do Not Forsake Me",
+      "icon": {
+        "x": 35,
+        "y": 3
+      },
+      "label": {
+        "x": 3,
+        "y": 35
+      }
+    },
+    {
+      "x": 143,
+      "y": 113,
+      "width": 49,
+      "height": 54,
+      "name": "Spy",
+      "icon": {
+        "x": 8,
+        "y": 4
+      },
+      "label": {
+        "x": 16,
+        "y": 36
+      }
+    },
+    {
+      "x": 195,
+      "y": 113,
+      "width": 111,
+      "height": 54,
+      "name": "No One Knows My Plan",
+      "icon": {
+        "x": 39,
+        "y": 4
+      },
+      "label": {
+        "x": 5,
+        "y": 36
+      }
+    },
+    {
+      "x": 309,
+      "y": 113,
+      "width": 96,
+      "height": 54,
+      "name": "Why Must I Be Sad",
+      "icon": {
+        "x": 31,
+        "y": 4
+      },
+      "label": {
+        "x": 6,
+        "y": 36
+      }
+    },
+    {
+      "x": 408,
+      "y": 113,
+      "width": 95,
+      "height": 54,
+      "name": "Meet James Ensor",
+      "icon": {
+        "x": 31,
+        "y": 4
+      },
+      "label": {
+        "x": 6,
+        "y": 36
+      }
+    },
+    {
+      "x": 143,
+      "y": 170,
+      "width": 79,
+      "height": 53,
+      "name": "Nyquil Driver",
+      "icon": {
+        "x": 23,
+        "y": 4
+      },
+      "label": {
+        "x": 9,
+        "y": 36
+      }
+    },
+    {
+      "x": 225,
+      "y": 170,
+      "width": 60,
+      "height": 53,
+      "name": "Out Of Jail",
+      "icon": {
+        "x": 13,
+        "y": 4
+      },
+      "label": {
+        "x": 5,
+        "y": 36
+      }
+    },
+    {
+      "x": 288,
+      "y": 170,
+      "width": 82,
+      "height": 53,
+      "name": "Unrelated Thing",
+      "icon": {
+        "x": 24,
+        "y": 4
+      },
+      "label": {
+        "x": 5,
+        "y": 36
+      }
+    },
+    {
+      "x": 373,
+      "y": 170,
+      "width": 62,
+      "height": 53,
+      "name": "Thermostat",
+      "icon": {
+        "x": 14,
+        "y": 4
+      },
+      "label": {
+        "x": 4,
+        "y": 36
+      }
+    },
+    {
+      "x": 438,
+      "y": 170,
+      "width": 65,
+      "height": 53,
+      "name": "Snail Shell",
+      "icon": {
+        "x": 16,
+        "y": 4
+      },
+      "label": {
+        "x": 9,
+        "y": 36
+      }
+    },
+    {
+      "x": 143,
+      "y": 226,
+      "width": 71,
+      "height": 51,
+      "name": "Stomp Box",
+      "icon": {
+        "x": 19,
+        "y": 3
+      },
+      "label": {
+        "x": 11,
+        "y": 35
+      }
+    },
+    {
+      "x": 217,
+      "y": 226,
+      "width": 102,
+      "height": 51,
+      "name": "The End of the Tour",
+      "icon": {
+        "x": 34,
+        "y": 3
+      },
+      "label": {
+        "x": 7,
+        "y": 35
+      }
+    },
+    {
+      "x": 322,
+      "y": 226,
+      "width": 59,
+      "height": 51,
+      "name": "Window",
+      "icon": {
+        "x": 13,
+        "y": 3
+      },
+      "label": {
+        "x": 12,
+        "y": 35
+      }
+    },
+    {
+      "x": 384,
+      "y": 226,
+      "width": 119,
+      "height": 51,
+      "name": "Sleeping in the Flowers",
+      "icon": {
+        "x": 43,
+        "y": 3
+      },
+      "label": {
+        "x": 7,
+        "y": 35
+      }
+    },
+    {
+      "x": 143,
+      "y": 280,
+      "width": 99,
+      "height": 53,
+      "name": "Destination Moon",
+      "icon": {
+        "x": 33,
+        "y": 4
+      },
+      "label": {
+        "x": 11,
+        "y": 36
+      }
+    },
+    {
+      "x": 245,
+      "y": 280,
+      "width": 106,
+      "height": 53,
+      "name": "Extra Savior-Faire",
+      "icon": {
+        "x": 36,
+        "y": 4
+      },
+      "label": {
+        "x": 9,
+        "y": 36
+      }
+    },
+    {
+      "x": 354,
+      "y": 280,
+      "width": 79,
+      "height": 53,
+      "name": "Dirtbike",
+      "icon": {
+        "x": 23,
+        "y": 4
+      },
+      "label": {
+        "x": 21,
+        "y": 36
+      }
+    },
+    {
+      "x": 436,
+      "y": 280,
+      "width": 67,
+      "height": 53,
+      "name": "Subliminal",
+      "icon": {
+        "x": 17,
+        "y": 4
+      },
+      "label": {
+        "x": 10,
+        "y": 36
+      }
+    }
+  ],
+  "info": {
+    "x": 143,
+    "y": 55,
+    "width": 364,
+    "height": 279,
+    "lines": [
+      {
+        "text": "",
+        "x": 182
+      },
+      {
+        "text": "This stack is freeware. Please copy and distrubute it if you ",
+        "x": 16
+      },
+      {
+        "text": "think that that would be a good thing to do. Please copy the ",
+        "x": 18
+      },
+      {
+        "text": "entire thing including this information if you do copy it.",
+        "x": 29
+      },
+      {
+        "text": "",
+        "x": 182
+      },
+      {
+        "text": "A debt of gratitude is owed to Mr. Fumitaka Anzai for his ",
+        "x": 23
+      },
+      {
+        "text": "\"Poly Music\" stack, which was liberally employed as an aid in ",
+        "x": 10
+      },
+      {
+        "text": "the creation of these tiny versions of our songs. We also used ",
+        "x": 10
+      },
+      {
+        "text": "two of the samples in his stack.",
+        "x": 95
+      },
+      {
+        "text": "",
+        "x": 182
+      },
+      {
+        "text": "all songs published by They Might Be Giants Music",
+        "x": 45
+      },
+      {
+        "text": "administered by WB Music Corp.",
+        "x": 94
+      },
+      {
+        "text": "publ. & \u00a91994 Elektra Entertainment",
+        "x": 80
+      },
+      {
+        "text": "",
+        "x": 182
+      },
+      {
+        "text": "If the music on this program sounds too messed up, it may be ",
+        "x": 12
+      },
+      {
+        "text": "that it's playing incorrectly (though perhaps not). If this is the ",
+        "x": 6
+      },
+      {
+        "text": "case, allocating more memory to Hypercard (in the bottom ",
+        "x": 20
+      },
+      {
+        "text": "right corner of Hypercard's \"Get Info\" window) may improve ",
+        "x": 13
+      },
+      {
+        "text": "the situation. ",
+        "x": 143
+      }
+    ]
+  },
+  "cool": {
+    "x": 407,
+    "y": 301,
+    "width": 62,
+    "height": 19,
+    "frame": "M5 0L56 0L56 1L5 1ZM5 1L5 2L3 2L3 1ZM56 1L58 1L58 2L56 2ZM3 2L3 3L2 3L2 2ZM58 2L59 2L59 3L58 3ZM2 3L2 5L1 5L1 3ZM59 3L60 3L60 4L61 4L61 6L62 6L62 14L61 14L61 16L60 16L60 17L59 17L59 18L57 18L57 19L6 19L6 18L4 18L4 17L3 17L3 16L5 16L5 17L56 17L56 16L58 16L58 15L59 15L59 13L60 13L60 5L59 5ZM1 5L1 13L0 13L0 5ZM1 13L2 13L2 15L1 15ZM2 15L3 15L3 16L2 16Z",
+    "interior": "M5 1L56 1L56 2L58 2L58 3L59 3L59 5L60 5L60 13L59 13L59 15L58 15L58 16L56 16L56 17L5 17L5 16L3 16L3 15L2 15L2 13L1 13L1 5L2 5L2 3L3 3L3 2L5 2Z"
+  },
+  "chrome": {
+    "up": {
+      "frame": "M6 2L8 2L8 3L6 3ZM6 3L6 4L5 4L5 3ZM8 3L9 3L9 4L8 4ZM5 4L5 5L4 5L4 4ZM9 4L10 4L10 5L9 5ZM4 5L4 6L3 6L3 5ZM10 5L11 5L11 6L10 6ZM3 6L3 7L5 7L5 11L9 11L9 7L11 7L11 6L12 6L12 7L13 7L13 8L10 8L10 12L4 12L4 8L1 8L1 7L2 7L2 6Z",
+      "interior": "M6 3L8 3L8 4L9 4L9 5L10 5L10 6L11 6L11 7L9 7L9 11L5 11L5 7L3 7L3 6L4 6L4 5L5 5L5 4L6 4Z"
+    },
+    "down": {
+      "frame": "M4 2L10 2L10 6L13 6L13 7L12 7L12 8L11 8L11 7L9 7L9 3L5 3L5 7L3 7L3 8L2 8L2 7L1 7L1 6L4 6ZM3 8L4 8L4 9L3 9ZM11 8L11 9L10 9L10 8ZM4 9L5 9L5 10L4 10ZM10 9L10 10L9 10L9 9ZM5 10L6 10L6 11L5 11ZM9 10L9 11L8 11L8 10ZM6 11L8 11L8 12L6 12Z",
+      "interior": "M5 3L9 3L9 7L11 7L11 8L10 8L10 9L9 9L9 10L8 10L8 11L6 11L6 10L5 10L5 9L4 9L4 8L3 8L3 7L5 7Z"
+    },
+    "left": {
+      "frame": "M6 1L7 1L7 4L11 4L11 10L7 10L7 13L6 13L6 12L5 12L5 11L6 11L6 9L10 9L10 5L6 5L6 3L5 3L5 2L6 2ZM5 3L5 4L4 4L4 3ZM4 4L4 5L3 5L3 4ZM3 5L3 6L2 6L2 5ZM2 6L2 8L1 8L1 6ZM2 8L3 8L3 9L2 9ZM3 9L4 9L4 10L3 10ZM4 10L5 10L5 11L4 11Z",
+      "interior": "M5 3L6 3L6 5L10 5L10 9L6 9L6 11L5 11L5 10L4 10L4 9L3 9L3 8L2 8L2 6L3 6L3 5L4 5L4 4L5 4Z"
+    },
+    "right": {
+      "frame": "M7 1L8 1L8 2L9 2L9 3L8 3L8 5L4 5L4 9L8 9L8 11L9 11L9 12L8 12L8 13L7 13L7 10L3 10L3 4L7 4ZM9 3L10 3L10 4L9 4ZM10 4L11 4L11 5L10 5ZM11 5L12 5L12 6L11 6ZM12 6L13 6L13 8L12 8ZM12 8L12 9L11 9L11 8ZM11 9L11 10L10 10L10 9ZM10 10L10 11L9 11L9 10Z",
+      "interior": "M8 3L9 3L9 4L10 4L10 5L11 5L11 6L12 6L12 8L11 8L11 9L10 9L10 10L9 10L9 11L8 11L8 9L4 9L4 5L8 5Z"
+    },
+    "size": "M2 2L9 2L9 4L13 4L13 13L4 13L4 9L2 9ZM3 3L3 8L8 8L8 3ZM9 5L9 9L5 9L5 12L12 12L12 5Z",
+    "triangle": "M0 0L7 0L7 1L6 1L6 2L5 2L5 3L4 3L4 4L3 4L3 3L2 3L2 2L1 2L1 1L0 1Z"
+  }
+}

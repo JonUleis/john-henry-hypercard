@@ -1,0 +1,40 @@
+// A System 7 window's title bar, in Mac pixels of 0.1em
+@mixin title-bar {
+  border-bottom: 0.1em solid;
+  height: 1.8em;
+  position: relative;
+
+  &::before {
+    background: linear-gradient(#000 50%, transparent 0) 0 0 / 100% 0.2em;
+    content: "";
+    height: 1.1em;
+    inset: 0.3em 0.1em auto;
+    position: absolute;
+  }
+}
+
+// The close and zoom boxes clear the stripes by a pixel all round
+@mixin title-box {
+  background: #fff;
+  border: 0.1em solid;
+  box-shadow: 0 0 0 0.1em #fff;
+  height: 1.1em;
+  position: absolute;
+  top: 0.3em;
+  width: 1.1em;
+}
+
+@mixin zoom-box {
+  @include title-box;
+
+  &::before {
+    border: solid;
+    border-width: 0 0.1em 0.1em 0;
+    content: "";
+    height: 0.7em;
+    left: -0.1em;
+    position: absolute;
+    top: -0.1em;
+    width: 0.7em;
+  }
+}

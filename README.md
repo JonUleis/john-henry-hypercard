@@ -1,15 +1,17 @@
 # john-henry-hypercard
 
-Web recreation of the They Might Be Giants *John Henry* HyperCard stack, originally authored by John Linnell and [released on alt.music.tmbg](https://groups.google.com/d/msg/alt.music.tmbg/0Io_rCkgQcA/pYldG5Be790J) in May 1994.
+Web recreation of the They Might Be Giants _John Henry_ HyperCard stack, originally authored by John Linnell and [released on alt.music.tmbg](https://groups.google.com/d/msg/alt.music.tmbg/0Io_rCkgQcA/pYldG5Be790J) in May 1994.
 
 Developed October 25-26, 2019 by [Jon Uleis](https://jonuleis.com).
+
+Clicking a song opens its HyperTalk script, which runs live: the stack's own `play` commands and `snd` samples go through a recreation of HyperCard's sound playback, and each note lights up as you hear it. The scripts can be edited and replayed.
 
 ## Links
 
 **Check it out**
 🎸 https://jonuleis.com/jh/
 
-**Original HyperCard stack**  (thanks [Mike Buffington](http://mikebuffington.net/))
+**Original HyperCard stack** (thanks [Mike Buffington](http://mikebuffington.net/))
 🎵 https://jonuleis.com/jh/hc.zip
 
 **2004 Flash port by Bryce Hurst**
@@ -19,24 +21,39 @@ Developed October 25-26, 2019 by [Jon Uleis](https://jonuleis.com).
 
 ### Software
 
-* [Mini vMac](https://www.gryphel.com/c/minivmac/) -  Macintosh emulator used to sample imagery & sound
-* [Audacity](https://www.audacityteam.org/) - Audio editor used to record system playback
-* [dBpoweramp](https://www.dbpoweramp.com/) - Batch audio converter (V0 MP3 setting)
-* [ImageOptim](https://imageoptim.com/mac) - lossless PNG compressor
-* Adobe Photoshop CC
-* Visual Studio Code
-* This project is tested with BrowserStack
+- [Mini vMac](https://www.gryphel.com/c/minivmac/) - Macintosh emulator used to record the playback the audio engine was calibrated against
+- [ImageOptim](https://imageoptim.com/mac) - lossless PNG compressor
+- Adobe Photoshop CC
+- Visual Studio Code
+- This project is tested with BrowserStack
 
 ### In the build
 
-* [Vue CLI](https://cli.vuejs.org/) - Standard tooling for Vue.js development
-* [howler.js](https://howlerjs.com/) - Audio library for the modern web
-* [ismobilejs](https://npmjs.com/package/ismobilejs) - In-browser device detection library
+- [Vue CLI](https://cli.vuejs.org/) - Standard tooling for Vue.js development
+- Chicago 12, Geneva 9, Times 12 and Monaco 9 - Apple's System 6.0.8 bitmap fonts, rebuilt as webfonts by `tools/build_art.py`
+- [ismobilejs](https://npmjs.com/package/ismobilejs) - In-browser device detection library
+
+## How the art works
+
+The card is drawn from code, one CSS pixel per Mac pixel, from the original stack and the System 6.0.8 startup disk (both in `hc.zip`). It matches the original stack running in Mini vMac pixel for pixel. `tools/build_art.py` builds it:
+
+- System 6.0.8's Chicago 12, Geneva 9, Times 12 and Monaco 9 bitmap fonts become webfonts whose outlines trace each pixel, so `font-size: 12px` draws Chicago 12 exactly. Bold is QuickDraw's: each glyph ORed one pixel to the right.
+- The title and the About box are painted in faces that the System doesn't have. Their letters are cut from the card painting into two small fonts.
+- The John Henry and house icons, the About box figure and the Cool button's rounded frame become SVG paths.
+- `src/hypercard/art.json` records where HyperCard places each button's icon and name, and where TextEdit centers each line of the About field.
+
+## How the audio works
+
+`tools/extract_stack.py` reads the original disk image in `hc.zip`. It writes the stack's song scripts and sound headers to `src/hypercard/stack.json`, and the 8-bit samples to `public/sounds.bin`. HyperCard's own Harpsichord, Boing and flute come along, so edited scripts can `play "harpsichord"`.
+
+In the browser, `src/hypercard/hypertalk.js` runs a script's `mouseUp` handler, and `src/hypercard/sound.js` works out the Sound Manager commands HyperCard Player 2.4.1 sends for each note. `src/hypercard/player.js` keeps about a second of those commands queued in `public/sound-manager.js`, an AudioWorklet that behaves like the Apple Sound Chip's sampled-sound synthesizer under System 6, with the Mac Plus synthesizer's fade between notes, followed by the color Mac's 7.5 kHz output filter.
+
+All of it follows HyperCard's and the System's own 68000 code and Apple's hardware documentation. HyperCard's timing was checked against Mini vMac recordings of every song, made on a Mac Plus. The evidence is in `tools/FINDINGS.md`. To re-run the comparison, use `node tools/render.mjs` and `tools/compare.py`.
 
 ## Build it yourself
 
-* vue-cli project setup: `yarn`
-* Compiles and hot-reloads for development: `yarn serve`
-* Compiles and minifies for production: `yarn build`
+- vue-cli project setup: `yarn`
+- Compiles and hot-reloads for development: `yarn serve`
+- Compiles and minifies for production: `yarn build`
 
 I ❤️ TMBG. (Please play some John Henry shows!)

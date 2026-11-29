@@ -1,0 +1,389 @@
+{
+  "songs": [
+    {
+      "id": 1,
+      "name": "Snail Shell",
+      "script": "on mouseUp\nglobal tp\nput 120 into tp\nplay hp5 tempo tp E4e G4e A4s C5e. A4q E4e G4e A4q C5q G4e A4q D5s D#5s D5e C5q\nsend bass\nplay hp5 tempo tp E5e D5e C5s D5e. C5q G4e A4e A4q C5q G4e A4q D5s D#5s D5e C5q\nsend bass\nend mouseUp\n\non bass\nglobal tp\nplay LSD2 tempo tp A2q\nplay Sil tempo tp A3e\nplay LSD2 tempo tp A3s\nplay Sil tempo tp A3e.\nplay LSD2 tempo tp A2e\nplay Sil tempo tp A3e\nplay LSD2 tempo tp D#3q.\nplay Sil tempo tp A3e\nplay LSD2 tempo tp D#3s\nplay Sil tempo tp A3e.\nend bass"
+    },
+    {
+      "id": 2,
+      "name": "A Self Called Nowhere",
+      "script": "on mouseUp\nglobal tp\nput 240 into tp\nsend intro\nsend intro\nsend part1\nsend part1\nsend intro\nsend intro\nplay sna tempo tp C5e C5e C5e C5e G4e G4e G4e G4e D4e D4e D4e D4e A3e A3e A3e A3e\nsend intro\nplay kic tempo tp G3q\nend mouseUp\n\non intro\nglobal tp\nplay kic tempo tp G3q G3q\nplay sna tempo tp C4q. C4e\nplay kic tempo tp G3e\nplay sna tempo tp C4e\nplay kic tempo tp G3q\nplay sna tempo tp C4q. C4e\nend intro\n\non part1\nglobal tp\nplay TrR tempo tp F#3e\nplay sil tempo tp F#3e\nplay TrR tempo tp F#3e\nplay sil tempo tp F#3e\nplay Or1 tempo tp C#4e\nplay Or1 tempo tp B3e\nplay Or1 tempo tp C#4e\nplay Or1 tempo tp D#4e\nplay Tr2 tempo tp E4e\nplay sil tempo tp E4e\nplay Tr2 tempo tp E4e\nplay sil tempo tp E4e\nplay Or1 tempo tp E4e\nplay Or1 tempo tp D#4e\nplay Or1 tempo tp E4e\nplay Or1 tempo tp F#4e\n----\nplay Tr2 tempo tp D#4e\nplay sil tempo tp D#4e\nplay Tr2 tempo tp D#4e\nplay sil tempo tp D#4e\nplay Or1 tempo tp D#4e\nplay Or1 tempo tp E4e\nplay Or1 tempo tp D#4e\nplay Or1 tempo tp C#4e\nplay TrR tempo tp D#3h\nplay Or1 tempo tp A#3e\nplay Or1 tempo tp B3e\nplay Or1 tempo tp A#3e\nplay Or1 tempo tp G#3e\n----\nplay Tr1 tempo tp F#3q\nplay Or1 tempo tp D#3e\nplay Sil tempo tp D#3e\nplay Or1 tempo tp A#3e\nplay Or1 tempo tp B3e\nplay Or1 tempo tp A#3e\nplay Or1 tempo tp F#3e\nplay Tr2 tempo tp E3q\nplay Or1 tempo tp E3e\nplay Sil tempo tp E3e\nplay Or1 tempo tp A#3e\nplay Or1 tempo tp B3e\nplay Or1 tempo tp A#3e\nplay Or1 tempo tp G#3e\nplay Tr2 tempo tp D#3w\nplay Sna tempo tp C4e C4q C4e C4e C4e C4e C4e\nend part1\n"
+    },
+    {
+      "id": 3,
+      "name": "Spy",
+      "script": "on mouseUp\nput 170 into tp\nplay LSD2 tempo tp E2q\nplay LSD2 tempo tp G2e\nplay LSD2 tempo tp A2e\nplay LSD2 tempo tp B2e\nplay LSD2 tempo tp A2e\nplay LSD2 tempo tp G2e rq\nplay LSD2 tempo tp E2e\nplay LSD2 tempo tp G2e\nplay LSD2 tempo tp A2e\nplay LSD2 tempo tp B2e\nplay LSD2 tempo tp A2e\nplay LSD2 tempo tp G2e re\nplay hp5 tempo tp E3q G3e A3e B3e A3e G3e\nplay Sil tempo tp C3q\nplay hp5 tempo tp E3e G3e A3e B3e A3e G3e\nplay spy\nend mouseUp"
+    },
+    {
+      "id": 4,
+      "name": "I Should Be Allowed To Think",
+      "script": "on mouseUp\nGlobal tp\nput 130 into tp\nsend Arpegg\nsend Arpegg\nplay Tr2 tempo tp B3s\nplay Sil tempo tp B3s\nplay Tr2 tempo tp B3s\nplay Sil tempo tp B3s\nplay Tr2 tempo tp B3s\nplay Sil tempo tp B3s\nplay Tr2 tempo tp B3s\nplay Sil tempo tp B3s\nplay Tr1 tempo tp E4e\nplay Sil tempo tp E4e\nplay Tr1 tempo tp E4e\nplay Sil tempo tp E4e\nplay TrR tempo tp A3w\nplay sna tempo tp A1w.\nend mouseUp\n\non Arpegg\nGlobal tp\nplay LSD2 tempo tp C#3e\nplay Acc tempo tp G#4e\nplay Acc tempo tp E5e\nplay Acc tempo tp C#5e\nplay LSD2 tempo tp D3e\nplay Acc tempo tp A4e\nplay Acc tempo tp F#5e\nplay Acc tempo tp D5e\nplay LSD2 tempo tp A2e\nplay Acc tempo tp E4e\nplay Acc tempo tp C#5e\nplay Acc tempo tp A4e\nplay LSD2 tempo tp B2e\nplay Acc tempo tp F#4e\nplay Acc tempo tp D#5e\nplay Acc tempo tp E5e\nend Arpegg\n"
+    },
+    {
+      "id": 5,
+      "name": "Extra Savior-Faire",
+      "script": "on mouseUp\nput 130 into tp\nplay Kic tempo tp C3q. C3q. C3e C3s C3e. C3e. C3e.\nplay Cok tempo tp C3e C4e A#3e C4e A#3e A3e A#3e A3e G3e A3e G3e F3e\nplay Cok tempo tp C3e C4e A#3e C4e A#3e A3e A#3e A3e A#3e C4e. A#2e.\nplay Cok tempo tp C3e C4e A#3e C4e A#3e A3e A#3e A3e G3e A3e G3e F3e G3e.\nplay Kic tempo tp C3e. C3e C3s C3e. C3e. C3e. C3e C3s C3e. C3e\nplay Cok tempo tp C4e A#3e C4e A#3e A3e A#3e A3e G3e A3e G3e F3e G3q.\nplay Kic tempo tp C3q. C3q.\nend mouseUp\n"
+    },
+    {
+      "id": 6,
+      "name": "Nyquil Driver",
+      "script": "on mouseUp\nput 120 into tp\nplay 1 tempo tp D4e D4e D4e D4q D4q D4q D4e A#3q\nplay TrR tempo tp A#3s\nplay Sil tempo tp C3s\nplay TrR tempo tp A#3s\nplay Sil tempo tp C3s\nplay TrR tempo tp A#3s\nplay Sil tempo tp C3s\nplay TrR tempo tp A#3s\nplay Sil tempo tp C3s\nplay 1 tempo tp A#3e A#3e A#3e A3q A3q A3q A3e F3q\nplay Tm1 tempo tp D4s\nplay Sil tempo tp C3s\nplay Tm1 tempo tp D4s\nplay Sil tempo tp C3s\nplay Tm1 tempo tp D4s\nplay Sil tempo tp C3s\nplay Tm1 tempo tp D4s\nplay Sil tempo tp C3s\nplay 1 tempo tp F3e F3e F3e D3q E3q F3q G3e A3q\nplay TrR tempo tp A#3s\nplay Sil tempo tp C3s\nplay TrR tempo tp A#3s\nplay Sil tempo tp C3s\nplay TrR tempo tp A#3s\nplay Sil tempo tp C3s\nplay TrR tempo tp A#3s\nplay Sil tempo tp C3s\nplay 1 tempo tp A#3e A#3e A#3e A3q A3q A3q A3e F3q\nplay TrR tempo tp A3s\nplay Sil tempo tp C3s\nplay TrR tempo tp A3s\nplay Sil tempo tp C3s\nplay TrR tempo tp A3s\nplay Sil tempo tp C3s\nplay TrR tempo tp A3s\nplay Sil tempo tp C3e.\nplay TrR tempo tp A3s\nplay Sil tempo tp C3e.\nsend chor\nsend chor\nsend chor\nput 190 into tp\nplay Tr1 tempo tp D5e\nplay Sil tempo tp C3e\nplay Tr1 tempo tp D5e\nplay Sil tempo tp C3e\nplay TrR tempo tp G4s\nplay Sil tempo tp C3s\nplay TrR tempo tp G4e\nplay Sil tempo tp C3e\nplay Tr1 tempo tp D5e\nplay Sil tempo tp C3e\nend mouseUp\n\non chor\nput 190 into tp\nplay 1 tempo tp D4q\nplay Tr1 tempo tp D5e\nplay Sil tempo tp C3e\nplay 1 tempo tp A3e A3e\nplay TrR tempo tp F#4e\nplay Sil tempo tp C3e\nplay 1 tempo tp D4q\nplay TrR tempo tp G4e\nplay Sil tempo tp C3e\nplay 1 tempo tp C#4q\nplay TrR tempo tp A4e\nplay Sil tempo tp C3e\nend chor\n"
+    },
+    {
+      "id": 7,
+      "name": "Sleeping in the Flowers",
+      "script": "on mouseUp\nput 70 into tp\nplay Saw tempo tp A2q.\nplay sil tempo tp A3e\nplay Saw tempo tp A3e\nplay sil tempo tp A3s\nplay Saw tempo tp B3e\nplay sil tempo tp B3s\nplay Saw tempo tp C4s\nplay sil tempo tp C4s\nplay Saw tempo tp A3q.\nplay sil tempo tp A3e\nplay Saw tempo tp F2q.\nplay sil tempo tp A3e\n----\nplay Saw tempo tp C3q.\nplay sil tempo tp A3e\nplay Saw tempo tp E4e\nplay sil tempo tp A3s\nplay Saw tempo tp D4e\nplay sil tempo tp B3s\nplay Saw tempo tp C4s\nplay sil tempo tp C4s\nplay Saw tempo tp B3q.\nplay sil tempo tp A3e\nplay Saw tempo tp G2q.\nplay sil tempo tp A3e\nplay Saw tempo tp A2w\nend mouseUp"
+    },
+    {
+      "id": 8,
+      "name": "Unrelated Thing",
+      "script": "on mouseUp\nglobal tp\nput 170 into tp\nplay Tzd tempo tp C3q\nplay Tzd tempo tp E4q\nplay Tzd tempo tp G2q\nplay Tzd tempo tp E4q\nplay Tzd tempo tp C3q\nplay Tzd tempo tp E4q\nplay Tzd tempo tp G2q\nplay Tzd tempo tp E4q\nplay Tzd tempo tp C3q\nplay Tzd tempo tp E4q\nplay Tzd tempo tp G2q\nplay Tzd tempo tp E4q\nplay Tzd tempo tp C3h\nsend part1\nplay Tzd tempo tp E4q\nplay Tzd tempo tp G2q\nplay Tzd tempo tp E4q\nplay Tzd tempo tp C3q\nplay Tzd tempo tp E4q\nsend part1\nplay Tzd tempo tp D4q\nplay Tzd tempo tp B2q\nplay Tzd tempo tp D4q\nplay Tzd tempo tp G2q\nplay Tzd tempo tp D4q\nplay Acc tempo tp E3e\nplay Acc tempo tp D3q\nplay Acc tempo tp C3h\nplay sil tempo tp C3e\nplay Acc tempo tp D3e\nplay Acc tempo tp E3q\nplay Acc tempo tp F#3h\nplay sil tempo tp F#3e\nplay Acc tempo tp G3q\nplay Acc tempo tp A3e\nplay Acc tempo tp G3e\nplay Acc tempo tp G3h\nplay Acc tempo tp A3q\nplay Acc tempo tp B3e\nplay Acc tempo tp C4h\nplay sil tempo tp C4e\nplay Acc tempo tp B3q\nplay Acc tempo tp A3q\nplay Acc tempo tp G3e\nplay Acc tempo tp G3q.\nplay Acc tempo tp F3e\nplay Acc tempo tp E3q.\nplay Acc tempo tp F3q.\nplay Acc tempo tp E3e\nplay Acc tempo tp E3e\nplay Acc tempo tp D3q.\nplay Acc tempo tp C3q\nplay sil tempo tp C3e\nplay Tzd tempo tp E4q\nplay Tzd tempo tp G2q\nplay Tzd tempo tp E4q\nplay Tzd tempo tp C3q\nend mouseUp\n\non part1\nglobal tp\nplay Acc tempo tp A3q\nplay Acc tempo tp B3q\nplay Acc tempo tp C4h\nplay Acc tempo tp B3q\nplay Acc tempo tp A3q\nplay Acc tempo tp B3e\nplay Acc tempo tp A3q.\nplay Acc tempo tp G3q\nplay Acc tempo tp F3e\nplay Acc tempo tp G3q.\nplay sil tempo tp C3e\nend part1"
+    },
+    {
+      "id": 9,
+      "name": "Stomp Box",
+      "script": "on mouseUp\nglobal tp\nput 185 into tp\nsend part1\nsend part1\nsend part1\nsend part1\nsend part2\nsend part1\nsend part1\nsend part1\nsend part1\nsend part3\nsend part3\nsend part3\nsend part3\nplay Tm1 tempo tp A5w\nend mouseUp\n\non part1\nglobal tp\nplay TmR tempo tp A4s\nplay sil tempo tp A4s\nplay TmR tempo tp A4s\nplay sil tempo tp A4s\nplay Tr1 tempo tp F5s\nplay sil tempo tp A4s\nplay Tr1 tempo tp F5s\nplay sil tempo tp A4s\nplay Tr2 tempo tp D5s\nplay sil tempo tp A4s\nplay Tr2 tempo tp D5s\nplay sil tempo tp A4s\nplay Tr1 tempo tp G5s\nplay sil tempo tp A4s\nplay Tr1 tempo tp G5s\nplay sil tempo tp A4s\nend part1\n\non part2\nglobal tp\nplay TrR tempo tp C5s\nplay sil tempo tp A4s\nplay TrR tempo tp C5s\nplay sil tempo tp A4s\nplay Tr1 tempo tp G5s\nplay sil tempo tp A4s\nplay Tr1 tempo tp G5s\nplay sil tempo tp A4s\nplay TrR tempo tp C5s\nplay sil tempo tp A4s\nplay TrR tempo tp C5s\nplay sil tempo tp A4s\nplay Tr1 tempo tp G5e.\nplay sil tempo tp A4s\n----\nplay TrR tempo tp D5s\nplay sil tempo tp A4s\nplay TrR tempo tp D5s\nplay sil tempo tp A4s\nplay Tr1 tempo tp A5s\nplay sil tempo tp A4s\nplay Tr1 tempo tp A5s\nplay sil tempo tp A4s\nplay TmR tempo tp B4s\nplay sil tempo tp A4s\nplay TmR tempo tp B4s\nplay sil tempo tp A4s\nplay Tr2 tempo tp E5e.\nplay sil tempo tp A4s\nend part2\n\non part3\nglobal tp\nplay Tm1 tempo tp A5s\nplay sil tempo tp A4s\nplay Tm1 tempo tp A5s\nplay sil tempo tp A4s\nplay Tm1 tempo tp A5s\nplay sil tempo tp A4s\nplay Tm1 tempo tp A5s\nplay sil tempo tp A4s\nend part3\n\n"
+    },
+    {
+      "id": 10,
+      "name": "Out Of Jail",
+      "script": "on mouseUp\nput 160 into tp\nplay 1 tempo tp D5q D5e D5e G2e B4q C5e C3e B4q G4e C3e C3q.\nplay 1 tempo tp C5e B4q A4e G2e G4q A4e D3h A4q D3q\nplay 1 tempo tp D5q D5e D5e G2e B4q C5e C3e B4q G4e C3e C3q.\nplay 1 tempo tp C5e B4q A4e G2e G4q A4e D3h A4q D3q\nplay 1 tempo tp E4e G4e A2q G4e G4e E4e B4e D3q A4q D3q.\nplay 1 tempo tp D4e E4q G4q B4e G4e A2q A4q D3q\nplay 1 tempo tp B4e A4q A4e G2q G4e E4e G4q G2e\nplay 1 tempo tp A4e A2q G4e E4e G4q G4e G4e\nplay 1 tempo tp C5e B4e F3e A4q G4q A4e D3e D3e D3e D3e\nplay 1 tempo tp B4e A4q A4e G2q G4e E4e G4q G2e\nplay 1 tempo tp A4e A2q G4e E4e G4q G4e G4e\nplay 1 tempo tp C5e B4e F3e A4q G4q A4e D3e D3e D3e D3e D3q D3q\nplay 1 tempo tp G2h\nend mouseUp\n"
+    },
+    {
+      "id": 11,
+      "name": "Window",
+      "script": "on mouseUp\nput 100 into tp\nplay Win\nplay Or5 tempo tp A#2h\nplay Win\nplay Or5 tempo tp D3s\nplay Sil tempo tp D3s\nplay Or5 tempo tp D3s\nplay Sil tempo tp D3s\nplay Or5 tempo tp D3s\nplay Sil tempo tp D3s\nplay Or5 tempo tp D3s\nplay Sil tempo tp D3s\nplay Or5 tempo tp D3s\nend mouseUp"
+    },
+    {
+      "id": 12,
+      "name": "Thermostat",
+      "script": "on mouseUp\nglobal tp\nput 150 into tp\nsend part1\nsend part1\nplay LSD2 tempo tp B2w\nend mouseup\n\non part1\nglobal tp\nplay LSD2 tempo tp B2q\nplay LSD2 tempo tp D#4q\nplay LSD2 tempo tp E4q\nplay LSD2 tempo tp F#3q\nplay LSD2 tempo tp G2q\nplay LSD2 tempo tp F#4q\nplay LSD2 tempo tp G#4q\nplay LSD2 tempo tp B3q\nplay LSD2 tempo tp E3q\nplay LSD2 tempo tp A4q\nplay LSD2 tempo tp G#4q\nplay LSD2 tempo tp B3q\nplay LSD2 tempo tp C#3q\nplay LSD2 tempo tp F#4q\nplay LSD2 tempo tp E4q\nplay LSD2 tempo tp F#3q\nend part1"
+    },
+    {
+      "id": 13,
+      "name": "Meet James Ensor",
+      "script": "on MouseUp\nGlobal tp\nput 100 into tp\nplay meet tempo tp C4q\nplay James tempo tp C4q\nplay En tempo tp C4e rt\nplay sor tempo tp C4q re\nsend part1\nplay En tempo tp C4e rt\nplay sor tempo tp C4q re\nplay En tempo tp C4e rt\nplay sor tempo tp C4q re\nsend part1\nend MouseUp\n\non part1\nGlobal tp\nplay Or1 tempo tp B3s\nplay sil tempo tp C4s\nplay Or1 tempo tp D4s\nplay sil tempo tp C4s\nplay Or1 tempo tp B3s\nplay sil tempo tp C4s\nplay Or1 tempo tp A3s\nplay sil tempo tp C4s\nplay Or1 tempo tp G3e\nplay sil tempo tp C4s\nplay Or1 tempo tp A3q\nplay sil tempo tp C4s\nend part1"
+    },
+    {
+      "id": 14,
+      "name": "Destination Moon",
+      "script": "on mouseUp\nput 160 into tp\nplay TrR tempo tp C4s\nplay sil tempo tp C4s\nplay TrR tempo tp C4s\nplay sil tempo tp C4s\nplay Tr1 tempo tp A#4s\nplay sil tempo tp C4s\nplay Tr1 tempo tp A#4s\nplay sil tempo tp C4e.\nplay Tr2 tempo tp F4s\nplay sil tempo tp C4e.\nplay TrR tempo tp C4q\nplay Sna tempo tp C4e\nplay TrR tempo tp C4s\nplay sil tempo tp C4s\n----\nplay TrR tempo tp C4s\nplay sil tempo tp C4s\nplay TrR tempo tp C4s\nplay sil tempo tp C4s\nplay Tr2 tempo tp F4s\nplay sil tempo tp C4s\nplay Tr1 tempo tp A#4s\nplay sil tempo tp C4s\nplay Tr1 tempo tp A#4s\nplay sil tempo tp C4s\nplay Tr2 tempo tp F4e\nplay Sna tempo tp C4e\nplay Tr2 tempo tp F4s\nplay sil tempo tp C4s\n----\nplay Tr2 tempo tp F4s\nplay sil tempo tp C4s\nplay Tr2 tempo tp F4s\nplay sil tempo tp C4s\nplay Tr1 tempo tp A#4s\nplay sil tempo tp C4s\nplay TrR tempo tp F4s\nplay sil tempo tp C4s\nplay TrR tempo tp F4s\nplay sil tempo tp C4s\nplay Tr1 tempo tp A#4e\nplay Sna tempo tp C4e\nplay Tr1 tempo tp A#4s\nplay sil tempo tp C4s\n----\nplay Tr1 tempo tp A#4s\nplay sil tempo tp C4s\nplay Tr1 tempo tp A#4s\nplay sil tempo tp C4s\nplay Tr1 tempo tp C5s\nplay sil tempo tp C4s\nplay Tr2 tempo tp A#4s\nplay sil tempo tp C4s\nplay Tr2 tempo tp A#4s\nplay sil tempo tp C4s\nplay Tr1 tempo tp C5e\nplay Sna tempo tp C4e\nplay Sna tempo tp C4e\nplay Sna tempo tp C4e\nplay Sna tempo tp C4e\nplay Sna tempo tp C4e\nplay Sna tempo tp C4e\nplay Sna tempo tp C4q\nend mouseUp"
+    },
+    {
+      "id": 15,
+      "name": "Dirtbike",
+      "script": "on mouseUp\nput 90 into tp\nplay 1 tempo tp E2s F#2s G#2s A2s C#3s E3s A3s C#5s C#5s C#5s B4s\nplay 1 tempo tp F#3s C#5s A3s C#4s F#4s C#4s A3s F#3s\nplay 1 tempo tp C#3s F3s G#3s C#5s C#5s B4s C#5s B4s\nplay 1 tempo tp D3s A4s F#3s A3s D4s A3s A4s F#4s A4s D3s A4s\nplay 1 tempo tp F#4s A4s F#4s F#3s A3s C#5s B4s E3s\nplay 1 tempo tp B4s G#3s B3s G#3s E3s F#3s A3s C#5s\nplay 1 tempo tp C#5s C#5s C#4s C#5s B4s D#3s A4s F#3s\nplay 1 tempo tp A4s B3s F#4s A4s F#4s C#5s A3s\nplay 1 tempo tp C#5s C#4s C#5s E4s C#5s B4s D3s A4s\nplay 1 tempo tp F#3s A4s A3s F#4s A4s F#4s B4s C#5s\nplay 1 tempo tp A3s A3s C#5s C#5s A3s B4s E3s G#3s\nplay 1 tempo tp B3s E4s G#4s B4s E5s G#5s\nplay Tr1 tempo tp A3h\nend mouseUp"
+    },
+    {
+      "id": 16,
+      "name": "No One Knows My Plan",
+      "script": "on mouseUp\nglobal tp\nput 120 into tp\nsend part1\nsend part1\nsend part2\nsend part2\nsend part1\nsend part3\nend mouseUp\n\non part1\nglobal tp\nplay Cok tempo tp F3e F3e G3e. A3e A3e A3s A#3e A#3e\nplay Cok tempo tp C4e C4e D4e. E4e E4e E4s C4e C4e\nend part1\n\non part2\nglobal tp\nplay Hp5 tempo tp D4e D4e G3e. C4e C4e C4s F3e F3e\nplay Hp5 tempo tp A#3e A#3e D#3e. G3e G3e G3s C4e C4e\nend part2\n\non part3\nglobal tp\nplay Hp5 tempo tp A#3e A#3e C4e. D4e D4e D4s E4e E4e F4e F4e F4e F4e\nend part3"
+    },
+    {
+      "id": 17,
+      "name": "O, Do Not Forsake Me",
+      "script": "on mouseUp\nput 50 into tp\nplay Acc tempo tp C2q\nplay Acc tempo tp D2q\nplay Acc tempo tp D2h\nplay Acc tempo tp E2q\nplay Acc tempo tp F2q\nplay Acc tempo tp F2h\nplay Acc tempo tp G2q\nplay Acc tempo tp A2h\nplay Acc tempo tp G2e\nplay Acc tempo tp F2q.\nplay Acc tempo tp E2h.\nplay Acc tempo tp C2q\nplay Acc tempo tp D2w\nend mouseUp"
+    },
+    {
+      "id": 18,
+      "name": "Why Must I Be Sad",
+      "script": "on mouseUp\nglobal tp\nput 140 into tp\nplay Or5 tempo tp D3q\nsend ask\nsend ask\nsend ask\nplay Sna tempo tp D4e\nplay Or5 tempo tp E3e\nplay Kic tempo tp C4q\nplay Sna tempo tp D4e\nplay Or5 tempo tp F3q.\nplay Sna tempo tp D4q\nplay Or5 tempo tp C3e.\nplay Sil tempo tp C3s\nplay Or5 tempo tp C3e.\nplay Sil tempo tp C3s\nplay Or5 tempo tp D3h\nend mouseUp\n\non ask\nglobal tp\nplay Sna tempo tp D4e\nplay Or5 tempo tp E3e\nplay Kic tempo tp C4q\nplay Sna tempo tp D4e\nplay Or5 tempo tp F3q.\nplay Sna tempo tp D4e\nplay Or5 tempo tp C3e\nplay Kic tempo tp C4q\nplay Sna tempo tp D4e\nplay Or5 tempo tp D3q.\nend ask\n"
+    },
+    {
+      "id": 19,
+      "name": "Subliminal",
+      "script": "on mouseUp\nglobal tp\nput 230 into tp\nsend part1\nsend part1\nend mouseUp\n\non part1\nglobal tp\nplay hp5 tempo tp A3q A3e A3q A3q. A3e A3q A3q. A3e A3q A3q. A3e A3q.\nplay hp5 tempo tp A3q A3e A3q A3q. A3e A3q A3q. A3e A3q A3q. A3e A3q\nplay Sub\nend part1"
+    },
+    {
+      "id": 20,
+      "name": "The End of the Tour",
+      "script": "on mouseUp\nglobal tp\nput 150 into tp\nplay Sna tempo tp C4q\nplay Sna tempo tp D4q\nplay Sna tempo tp E4q\nplay Sna tempo tp F#4q\nsend part2\nsend part2\nplay Sna tempo tp F#4q\nplay Sna tempo tp E4q\nplay Sna tempo tp D4q\nplay Sna tempo tp C4q\nplay Sna tempo tp A#3h\nend mouseUp\n\non part2\nglobal tp\nplay Acc tempo tp C#4e\nplay Acc tempo tp E4e\nplay Acc tempo tp E4e\nplay Acc tempo tp D#4e\nplay Sna tempo tp C4e\nplay Acc tempo tp E4e\nplay Acc tempo tp E4e\nplay Acc tempo tp D#4e\nplay Sna tempo tp C#4e\nplay Acc tempo tp E4e\nplay Acc tempo tp E4e\nplay Acc tempo tp F#4e\nplay Sna tempo tp D4e\nplay Acc tempo tp G#4e\nplay Acc tempo tp G#4e\nplay Acc tempo tp E4e\nplay Sna tempo tp D#4e\nplay Acc tempo tp G#4e\nplay Acc tempo tp G#4e\nplay Acc tempo tp F#4e\nplay Sna tempo tp E4e\nplay Acc tempo tp G#4e\nplay Acc tempo tp G#4e\nplay Acc tempo tp F#4e\nplay Sna tempo tp F4e\nplay Acc tempo tp G#4e\nplay Acc tempo tp G#4e\nplay Acc tempo tp A4e\nplay Sna tempo tp E4e\nplay Acc tempo tp G#4e\nplay Sna tempo tp D#4e\nplay Sna tempo tp D4e\nend part2"
+    }
+  ],
+  "sounds": [
+    {
+      "name": "1",
+      "rate": 22254.545471191406,
+      "loopStart": 5123,
+      "loopEnd": 5124,
+      "baseNote": 72,
+      "silent": false,
+      "offset": 0,
+      "length": 5125
+    },
+    {
+      "name": "Acc",
+      "rate": 11127.272705078125,
+      "loopStart": 5820,
+      "loopEnd": 10098,
+      "baseNote": 62,
+      "silent": false,
+      "offset": 5125,
+      "length": 11027
+    },
+    {
+      "name": "Cok",
+      "rate": 22254.54539489746,
+      "loopStart": 5694,
+      "loopEnd": 5695,
+      "baseNote": 46,
+      "silent": false,
+      "offset": 16152,
+      "length": 5696
+    },
+    {
+      "name": "En",
+      "rate": 11127.272705078125,
+      "loopStart": 4174,
+      "loopEnd": 4175,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 21848,
+      "length": 4176
+    },
+    {
+      "name": "Hp5",
+      "rate": 22254.545455932617,
+      "loopStart": 5444,
+      "loopEnd": 5445,
+      "baseNote": 67,
+      "silent": false,
+      "offset": 26024,
+      "length": 5446
+    },
+    {
+      "name": "James",
+      "rate": 11127.272705078125,
+      "loopStart": 5422,
+      "loopEnd": 5423,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 31470,
+      "length": 5424
+    },
+    {
+      "name": "Kic",
+      "rate": 11127.272705078125,
+      "loopStart": 2831,
+      "loopEnd": 2832,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 36894,
+      "length": 2833
+    },
+    {
+      "name": "LSD2",
+      "rate": 22254.54539489746,
+      "loopStart": 1897,
+      "loopEnd": 2207,
+      "baseNote": 50,
+      "silent": false,
+      "offset": 39727,
+      "length": 2336
+    },
+    {
+      "name": "Meet",
+      "rate": 11127.272705078125,
+      "loopStart": 4275,
+      "loopEnd": 4276,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 42063,
+      "length": 4277
+    },
+    {
+      "name": "Or1",
+      "rate": 22254.545455932617,
+      "loopStart": 0,
+      "loopEnd": 170,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 46340,
+      "length": 171
+    },
+    {
+      "name": "Or5",
+      "rate": 22254.545455932617,
+      "loopStart": 0,
+      "loopEnd": 340,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 46511,
+      "length": 341
+    },
+    {
+      "name": "Saw",
+      "rate": 22254.545455932617,
+      "loopStart": 0,
+      "loopEnd": 170,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 46852,
+      "length": 171
+    },
+    {
+      "name": "Sil",
+      "rate": 22254.545455932617,
+      "loopStart": 4294967295,
+      "loopEnd": 0,
+      "baseNote": 60,
+      "silent": true,
+      "offset": 47023,
+      "length": 1
+    },
+    {
+      "name": "Sna",
+      "rate": 7418.181793212891,
+      "loopStart": 4113,
+      "loopEnd": 4114,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 47024,
+      "length": 4115
+    },
+    {
+      "name": "Sor",
+      "rate": 11127.272705078125,
+      "loopStart": 6142,
+      "loopEnd": 6143,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 51139,
+      "length": 6144
+    },
+    {
+      "name": "Spy",
+      "rate": 11127.272705078125,
+      "loopStart": 12258,
+      "loopEnd": 12259,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 57283,
+      "length": 12260
+    },
+    {
+      "name": "Sub",
+      "rate": 7418.181793212891,
+      "loopStart": 11778,
+      "loopEnd": 11779,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 69543,
+      "length": 11780
+    },
+    {
+      "name": "Tm1",
+      "rate": 22254.545455932617,
+      "loopStart": 0,
+      "loopEnd": 3400,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 81323,
+      "length": 3401
+    },
+    {
+      "name": "Tm2",
+      "rate": 22254.545455932617,
+      "loopStart": 0,
+      "loopEnd": 3400,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 84724,
+      "length": 3401
+    },
+    {
+      "name": "TmR",
+      "rate": 22254.545455932617,
+      "loopStart": 0,
+      "loopEnd": 850,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 88125,
+      "length": 851
+    },
+    {
+      "name": "Tr1",
+      "rate": 22254.545455932617,
+      "loopStart": 0,
+      "loopEnd": 1360,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 88976,
+      "length": 1361
+    },
+    {
+      "name": "Tr2",
+      "rate": 22254.545455932617,
+      "loopStart": 0,
+      "loopEnd": 680,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 90337,
+      "length": 681
+    },
+    {
+      "name": "TrR",
+      "rate": 22254.545455932617,
+      "loopStart": 0,
+      "loopEnd": 680,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 91018,
+      "length": 681
+    },
+    {
+      "name": "Tzd",
+      "rate": 22254.545455932617,
+      "loopStart": 1590,
+      "loopEnd": 1591,
+      "baseNote": 60,
+      "silent": false,
+      "offset": 91699,
+      "length": 1592
+    },
+    {
+      "name": "Win",
+      "rate": 5563.6363525390625,
+      "loopStart": 6588,
+      "loopEnd": 6589,
+      "baseNote": 62,
+      "silent": false,
+      "offset": 93291,
+      "length": 6590
+    },
+    {
+      "name": "Harpsichord",
+      "rate": 22255.0,
+      "loopStart": 5263,
+      "loopEnd": 5264,
+      "baseNote": 67,
+      "silent": false,
+      "builtIn": true,
+      "offset": 99881,
+      "length": 5264
+    },
+    {
+      "name": "Boing",
+      "rate": 22255.0,
+      "loopStart": 7695,
+      "loopEnd": 7696,
+      "baseNote": 74,
+      "silent": false,
+      "builtIn": true,
+      "offset": 105145,
+      "length": 7696
+    },
+    {
+      "name": "flute",
+      "rate": 22254.545455932617,
+      "loopStart": 744,
+      "loopEnd": 1300,
+      "baseNote": 57,
+      "silent": false,
+      "builtIn": true,
+      "offset": 112841,
+      "length": 2048
+    }
+  ]
+}

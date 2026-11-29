@@ -1,8 +1,42 @@
 @import "~normalize.css";
+@import "window";
+
+// Bitmap fonts rebuilt from the System and the card painting (tools/build_art.py):
+// at font-size <points> they draw one Mac pixel per CSS pixel
+@font-face {
+  font-family: "Chicago 12";
+  src: url("./assets/fonts/chicago-12.woff2") format("woff2");
+}
 
 @font-face {
-  font-family: 'c';
-  src: url('./assets/fonts/c.otf');
+  font-family: "Geneva 9";
+  src: url("./assets/fonts/geneva-9.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Times 12";
+  src: url("./assets/fonts/times-12.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Times 12";
+  font-weight: bold;
+  src: url("./assets/fonts/times-12-bold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Monaco 9";
+  src: url("./assets/fonts/monaco-9.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Sampler Title";
+  src: url("./assets/fonts/sampler-title.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Sampler About";
+  src: url("./assets/fonts/sampler-about.woff2") format("woff2");
 }
 
 html {
@@ -22,7 +56,7 @@ body {
   image-rendering: pixelated;
   font-smooth: never;
   -ms-interpolation-mode: nearest-neighbor;
-  -webkit-font-smoothing : none;
+  -webkit-font-smoothing: none;
 }
 
 html,
@@ -33,29 +67,20 @@ body,
 
 #app {
   align-items: center;
-  background: url('./assets/bg.png');
+  // The desktop's 50% gray, in 2-pixel checks
+  background: conic-gradient(#fff 25%, #000 0 50%, #fff 0 75%, #000 0) 0 0 / 4px
+    4px;
   cursor: default;
   display: flex;
   flex-direction: column;
-  font-family: 'c';
-  font-size: 10px;
+  font-family: "Chicago 12";
+  // As large as fits beside a margin and above the footer, shadow included,
+  // from 1x up; src/fit.js rounds it to a size that draws crisp
+  font-size: max(10px, min((100vw - 22px) / 51.5, (100vh - 41px) / 36.3));
   min-height: 434px;
   min-width: 524px;
   justify-content: space-between;
   text-align: center;
-
-  @media (min-width: 1050px) and (min-height: 760px) {
-    font-size: 20px;
-  }
-
-  &.mobile {
-    min-height: 0;
-    min-width: 0;
-
-    @media (min-aspect-ratio: 1/1) {
-      justify-content: center;
-    }
-  }
 
   &.playing {
     * {
@@ -66,14 +91,27 @@ body,
       pointer-events: none;
     }
   }
+
+  &.mobile {
+    min-height: 0;
+    min-width: 0;
+
+    @media (min-aspect-ratio: 1/1) {
+      justify-content: center;
+    }
+  }
 }
 
 .hypercard {
   background: white;
-  border: .1em solid;
-  box-shadow: #000 .1em .1em;
+  border: 0.1em solid;
+  box-shadow: #000 0.1em 0.1em;
+  flex: none;
+  // Room for the shadow, which the footer would otherwise draw over
+  margin-bottom: 0.1em;
   height: 36.2em;
   min-width: 51.4em;
+  position: relative;
   width: 51.4em;
 
   .mobile & {
@@ -92,155 +130,190 @@ body,
   }
 }
 
+// Positions inside the window are Mac pixels: 0.1em each
 .bar {
-  background: url('./assets/bar.png') no-repeat 0/51.2em auto;
-  border-bottom: .1em solid;
-  line-height: 1.7em;
+  @include title-bar;
 
-  span {
-    opacity: 0;
+  &__title {
+    background: #fff;
+    font-size: 1.2em;
+    left: calc(16.8em / 1.2);
+    line-height: 1.25;
+    padding: 0 calc(0.6em / 1.2);
+    position: absolute;
+    top: calc(0.1em / 1.2);
+    width: calc(17.5em / 1.2);
   }
 }
 
 .main {
-  background: url('./assets/main.png') 0/51.2em auto;
   height: calc(100% - 1.8em);
   position: relative;
 }
 
-.btn {
-  cursor: pointer;
+.symbols {
+  position: absolute;
+  height: 0;
+  width: 0;
+}
+
+.icon {
+  display: block;
+  height: 3.2em;
+  position: absolute;
+  shape-rendering: crispEdges;
+  width: 3.2em;
+}
+
+.heading {
+  font-size: inherit;
+  font-weight: normal;
+  margin: 0;
   position: absolute;
 
   span {
-    opacity: 0;
+    display: block;
+    font: 2.4em/1 "Sampler Title";
+    white-space: pre;
+  }
+}
+
+.intro {
+  font: 1.2em/1 "Times 12";
+  left: calc(2em / 1.2);
+  margin: 0;
+  position: absolute;
+  text-align: left;
+  top: calc(5.7em / 1.2);
+
+  > span {
+    display: block;
+    white-space: pre;
   }
 
+  .bold {
+    font-weight: bold;
+  }
+
+  .pull {
+    margin-left: calc(-1em / 12);
+  }
+
+  // Retyped after the line above was painted, erasing the tail of its "y"
+  .push {
+    background: #fff;
+    margin-left: calc(1em / 12);
+    padding-top: calc(2em / 12);
+  }
+
+  .drop {
+    position: relative;
+    top: calc(1em / 12);
+  }
+}
+
+.btn {
+  color: inherit;
+  cursor: pointer;
+  position: absolute;
+
   &--home {
-    bottom: 1em;
-    left: 1.6em;
-    width: 4.3em;
-    height: 4.2em;
+    background: #fff;
+    border: 0.1em solid;
 
     &:active {
-      background: url('./assets/main.png') -1.6em -29.0em/51.2em auto;
-      filter: invert(1);
+      background: #000;
+      fill: #fff;
     }
   }
 
+  // Painted on the card in white on black; HyperCard flips it while it's held
   &--about {
-    bottom: .9em;
-    left: 6.7em;
-    width: 6.7em;
-    height: 4.4em;
+    background: #000;
+    color: #fff;
+
+    .figure {
+      fill: #fff;
+      height: 100%;
+      inset: 0;
+      position: absolute;
+      shape-rendering: crispEdges;
+      width: 100%;
+    }
+
+    .word {
+      position: absolute;
+
+      span {
+        display: block;
+        font: 1em/1 "Sampler About";
+      }
+    }
 
     &:active {
-      background: url('./assets/main.png') -6.7em -28.9em/51.2em auto;
       filter: invert(1);
     }
   }
 
   &--cool {
-    background: url('./assets/cool.png') 0 0/auto 100%;
-    bottom: 1.3em;
-    right: 3.7em;
-    width: 6.2em;
-    height: 1.9em;
+    svg {
+      display: block;
+      height: 100%;
+      shape-rendering: crispEdges;
+      width: 100%;
+    }
+
+    .cool__inside {
+      fill: none;
+    }
+
+    span {
+      font-size: 1.2em;
+      left: calc(1.7em / 1.2);
+      line-height: 1.25;
+      position: absolute;
+      top: calc(0.1em / 1.2);
+    }
 
     &:active {
-      background-position-x: -100%;
+      color: #fff;
+
+      .cool__inside {
+        fill: #000;
+      }
     }
   }
-}
 
-.tracks {
-  bottom: .9em;
-  display: flex;
-  flex-wrap: wrap;
-  height: 27.5em;
-  justify-content: space-between;
-  align-content: space-between;
-  position: absolute;
-  right: .9em;
-  width: 36em;
+  // The frame stops a pixel short of the part's rect; its shadow fills the rest
+  &--song {
+    background: #fff;
+    border: 0.1em solid;
 
-  .btn {
-    background: white url('./assets/jh.png') 50% .3em/3.2em no-repeat;
-    border: .1em solid;
-    flex-grow: 0;
-    position: relative;
+    .name {
+      position: absolute;
 
-    &:nth-child(4),
-    &:nth-child(5),
-    &:nth-child(6),
-    &:nth-child(7),
-    &:nth-child(8),
-    &:nth-child(9),
-    &:nth-child(10),
-    &:nth-child(11),
-    &:nth-child(12),
-    &:nth-child(17),
-    &:nth-child(18),
-    &:nth-child(19),
-    &:nth-child(20) {
-      background-position-y: .4em;
-    }
-
-    img {
-      display: block;
-      height: 5.1em;
-      pointer-events: none;
-      width: auto;
-    }
-
-    &:nth-child(1),
-    &:nth-child(2),
-    &:nth-child(3) {
-      img {
-        height: 5em;
-      }
-    }
-
-    &:nth-child(4),
-    &:nth-child(5),
-    &:nth-child(6),
-    &:nth-child(7) {
-      img {
-        height: 5.2em;
-      }
-    }
-
-    &:nth-child(13),
-    &:nth-child(14),
-    &:nth-child(15),
-    &:nth-child(16) {
-      img {
-        height: 4.9em;
+      span {
+        display: block;
+        font: 0.9em / calc(12 / 9) "Geneva 9";
+        white-space: pre;
       }
     }
 
     &::after {
       border: solid;
-      border-width: 0 .1em .1em 0;
-      bottom: -.2em;
-      content: '';
+      border-width: 0 0.1em 0.1em 0;
+      bottom: -0.2em;
+      content: "";
       display: block;
-      height: calc(100% + .1em);
+      height: calc(100% + 0.1em);
       pointer-events: none;
       position: absolute;
-      right: -.2em;
-      width: calc(100% + .1em);
-    }
-
-    span {
-      bottom: .3em;
-      display: block;
-      position: absolute;
-      width: 100%;
+      right: -0.2em;
+      width: calc(100% + 0.1em);
     }
 
     &:active,
-    &--active {
+    &.btn--active {
       border-color: #fff;
       filter: invert(1);
 
@@ -252,45 +325,96 @@ body,
 }
 
 .info {
-  background: url('./assets/info.png') 0 0/36.2em auto no-repeat;
-  border: .1em solid;
-  bottom: .8em;
-  height: 27.9em;
+  background: #fff;
+  border: 0.1em solid;
   position: absolute;
-  right: .5em;
-  width: 36.4em;
+}
 
-  p {
-    opacity: 0;
-    position: absolute;
+// The About field: Geneva 9 with QuickDraw's extend style, one pixel wider per letter
+.field {
+  font: 0.9em / calc(12 / 9) "Geneva 9";
+  letter-spacing: calc(1em / 9);
+  margin: 0;
+  position: absolute;
+  text-align: left;
+  top: calc(0.4em / 0.9);
+
+  span {
+    display: block;
+    height: calc(12em / 9);
+    white-space: pre;
   }
 }
 
 header,
 footer {
-  background: rgba(#eee, .9);
+  background: rgba(#eee, 0.9);
   font-size: 12px;
   font-weight: normal;
-  line-height: 1.2em;
+  // Chicago 12's own height, so every line sits on whole pixels
+  line-height: 15px;
   width: 100%;
 
   span {
     display: block;
-    padding: .8em;
+    padding: 10px;
   }
 }
 
- header {
-    @media (min-aspect-ratio: 1/1) {
-      span {
+header {
+  @media (min-aspect-ratio: 1/1) {
+    span {
       display: none;
     }
   }
 }
 
 footer {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+
+  > * {
+    position: relative;
+  }
+
   a {
     color: inherit;
+  }
+
+  .toggle {
+    align-items: center;
+    cursor: pointer;
+    display: inline-flex;
+    gap: 6px;
+    padding: 13px 10px;
+  }
+
+  input {
+    appearance: none;
+    background: #fff;
+    border: 1px solid #000;
+    cursor: pointer;
+    height: 12px;
+    margin: 2px 0 1px;
+    width: 12px;
+
+    &:checked {
+      background: linear-gradient(
+          45deg,
+          transparent 46%,
+          #000 46% 54%,
+          transparent 54%
+        ),
+        linear-gradient(-45deg, transparent 46%, #000 46% 54%, transparent 54%)
+          #fff;
+    }
+
+    &:focus-visible {
+      outline: 1px dotted #000;
+      outline-offset: 2px;
+    }
   }
 
   @media (min-width: 600px) {

@@ -22,3 +22,6 @@ yarn-error.log*
 
 # Uncompressed
 *.wav
+
+# Python
+__pycache__
