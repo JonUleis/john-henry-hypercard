@@ -1,6 +1,15 @@
 @import "~normalize.css";
 @import "window";
 
+// Room the page keeps around the card: its shadow, the desktop's icons, a
+// margin at either side, and the footer below
+$shadow: 0.1em;
+$icons: $icon-width + $icon-inset;
+$margin: 22px;
+$footer: 41px;
+$wide: ($card-width + $shadow + $icons) / 1em;
+$tall: ($card-height + $shadow) / 1em;
+
 // Bitmap fonts rebuilt from the System and the card painting (tools/build_art.py):
 // at font-size <points> they draw one Mac pixel per CSS pixel
 @font-face {
@@ -41,13 +50,16 @@
 
 html {
   box-sizing: border-box;
-  user-select: none;
 }
 
+// On every element, as a modal dialog in the top layer doesn't inherit it;
+// Safari still wants its prefix, and selects everything without it
 *,
 *::before,
 *::after {
   box-sizing: inherit;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 body {
@@ -74,12 +86,16 @@ body,
   display: flex;
   flex-direction: column;
   font-family: "Chicago 12";
-  // As large as fits beside a margin and above the footer, shadow included,
-  // from 1x up; src/fit.js rounds it to a size that draws crisp
-  font-size: max(10px, min((100vw - 22px) / 51.5, (100vh - 41px) / 36.3));
+  // As large as fits beside the desktop's icons and above the footer, shadow
+  // included, from 1x up; src/fit.js rounds it to a size that draws crisp
+  font-size: unquote(
+    "max(10px, min((100vw - #{$margin}) / #{$wide}, (100vh - #{$footer}) / #{$tall}))"
+  );
   min-height: 434px;
-  min-width: 524px;
+  // The card at 1x, its margin and the icons
+  min-width: $wide * 10px + $margin;
   justify-content: space-between;
+  position: relative;
   text-align: center;
 
   &.playing {
@@ -96,27 +112,42 @@ body,
     min-height: 0;
     min-width: 0;
 
+    // The page scrolls rather than let the footer run over the icons
+    @media (max-aspect-ratio: 1/1) {
+      height: auto;
+      min-height: 100%;
+    }
+
     @media (min-aspect-ratio: 1/1) {
       justify-content: center;
     }
   }
 }
 
-.hypercard {
-  background: white;
-  border: 0.1em solid;
-  box-shadow: #000 0.1em 0.1em;
+// The card's place on the page, which the stack's windows share
+.stage {
   flex: none;
-  // Room for the shadow, which the footer would otherwise draw over
-  margin-bottom: 0.1em;
-  height: 36.2em;
-  min-width: 51.4em;
+  // Room for the card's shadow, which the footer would otherwise draw over,
+  // and off center when it must be to clear the icons
+  margin: 0
+    unquote(
+      "max(0px, #{$card-width + $shadow + 2 * $icons} + #{$margin} - 100%)"
+    )
+    $shadow 0;
+  height: $card-height;
+  min-width: $card-width;
   position: relative;
-  width: 51.4em;
+  width: $card-width;
 
   .mobile & {
+    margin-right: 0;
+
+    // Turned, it stands as tall as it was wide, with the desktop's icons
+    // below it; the margins make room for both, so the footer follows them
     @media (max-aspect-ratio: 1/1) {
       font-size: 2.3vw;
+      margin: ($card-width - $card-height) / 2 0
+        (($card-width - $card-height) / 2 + $shadow + $icons);
       transform: rotate(90deg);
     }
 
@@ -131,8 +162,8 @@ body,
 }
 
 // Positions inside the window are Mac pixels: 0.1em each
-.bar {
-  @include title-bar;
+.hypercard {
+  text-align: center;
 
   &__title {
     background: #fff;
@@ -147,7 +178,7 @@ body,
 }
 
 .main {
-  height: calc(100% - 1.8em);
+  flex: 1;
   position: relative;
 }
 
@@ -294,7 +325,7 @@ body,
 
       span {
         display: block;
-        font: 0.9em / calc(12 / 9) "Geneva 9";
+        @include geneva-9;
         white-space: pre;
       }
     }
@@ -332,7 +363,7 @@ body,
 
 // The About field: Geneva 9 with QuickDraw's extend style, one pixel wider per letter
 .field {
-  font: 0.9em / calc(12 / 9) "Geneva 9";
+  @include geneva-9;
   letter-spacing: calc(1em / 9);
   margin: 0;
   position: absolute;
@@ -343,6 +374,31 @@ body,
     display: block;
     height: calc(12em / 9);
     white-space: pre;
+  }
+}
+
+// The Finder keeps its icons along the screen's right edge, 52 pixels apart
+// from icon top to icon top
+.desktop {
+  column-gap: 0;
+  display: flex;
+  // Past the bottom of the screen the Finder starts another column, to the
+  // left
+  flex-flow: column wrap-reverse;
+  max-height: calc(100% - #{$footer} - #{2 * $icon-inset});
+  position: absolute;
+  right: $icon-inset;
+  row-gap: 0.8em;
+  top: $icon-inset;
+
+  // On a phone the desktop turns with the card, so its icons sit beside the
+  // card on the stage, past its shadow
+  &--stage {
+    flex-flow: column wrap;
+    left: calc(100% + #{$icon-inset + $shadow});
+    max-height: 100%;
+    right: auto;
+    top: 0;
   }
 }
 
@@ -381,40 +437,6 @@ footer {
 
   a {
     color: inherit;
-  }
-
-  .toggle {
-    align-items: center;
-    cursor: pointer;
-    display: inline-flex;
-    gap: 6px;
-    padding: 13px 10px;
-  }
-
-  input {
-    appearance: none;
-    background: #fff;
-    border: 1px solid #000;
-    cursor: pointer;
-    height: 12px;
-    margin: 2px 0 1px;
-    width: 12px;
-
-    &:checked {
-      background: linear-gradient(
-          45deg,
-          transparent 46%,
-          #000 46% 54%,
-          transparent 54%
-        ),
-        linear-gradient(-45deg, transparent 46%, #000 46% 54%, transparent 54%)
-          #fff;
-    }
-
-    &:focus-visible {
-      outline: 1px dotted #000;
-      outline-offset: 2px;
-    }
   }
 
   @media (min-width: 600px) {

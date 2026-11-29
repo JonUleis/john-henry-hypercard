@@ -49,7 +49,7 @@ export default class Player {
     this.node.port.postMessage({ type: "samples", bytes }, [bytes]);
   }
 
-  async play(script, { onNote = () => {}, onEnd, onError }) {
+  async play(script, { onNote = () => {}, onEnd = () => {}, onError }) {
     this.stop();
     const session = {
       id: ++this.sessions,
@@ -79,10 +79,13 @@ export default class Player {
     this.frame = requestAnimationFrame(this.draw);
   }
 
+  // Ends whatever is playing, and tells whoever started it
   stop() {
     if (this.node) this.node.port.postMessage({ type: "stop" });
     cancelAnimationFrame(this.frame);
+    const ended = this.session;
     this.session = null;
+    if (ended) ended.onEnd();
   }
 
   pump() {

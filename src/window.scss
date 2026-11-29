@@ -1,3 +1,35 @@
+// The card, a desktop icon's column and the gap to the screen's edge, in
+// Mac pixels of 0.1em
+$card-width: 51.4em;
+$card-height: 36.2em;
+$icon-width: 6.4em;
+$icon-inset: 0.4em;
+
+// Geneva 9 on its own 12-pixel lines, the Finder's and HyperCard's small type
+@mixin geneva-9 {
+  font: 0.9em / calc(12 / 9) "Geneva 9";
+}
+
+// A popup's one-pixel shadow, set off by a pixel's gap
+%popup-shadow::after {
+  border: solid;
+  border-width: 0 0.1em 0.1em 0;
+  content: "";
+  inset: 0.2em -0.2em -0.2em 0.2em;
+  pointer-events: none;
+  position: absolute;
+}
+
+// A button that draws only what its rules give it
+%bare-button {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+}
+
 // A System 7 window's title bar, in Mac pixels of 0.1em
 @mixin title-bar {
   border-bottom: 0.1em solid;
@@ -37,4 +69,18 @@
     top: -0.1em;
     width: 0.7em;
   }
+}
+
+// The Finder's gray outline of a window being dragged: a pixel's width of the
+// 50% pattern
+@mixin drag-outline {
+  background: conic-gradient(#fff 25%, #000 0 50%, #fff 0 75%, #000 0) 0 0 /
+    0.2em 0.2em;
+  mask: linear-gradient(#000 0 0) top / 100% 0.1em no-repeat,
+    linear-gradient(#000 0 0) bottom / 100% 0.1em no-repeat,
+    linear-gradient(#000 0 0) left / 0.1em 100% no-repeat,
+    linear-gradient(#000 0 0) right / 0.1em 100% no-repeat;
+  pointer-events: none;
+  position: absolute;
+  z-index: 3;
 }

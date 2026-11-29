@@ -86,6 +86,9 @@ export function format(script) {
     .join("\n");
 }
 
+// The note names, from C, as HyperCard reads them
+export const PITCHES = "C C# D D# E F F# G G# A A# B".split(" ");
+
 const freshNotes = () => ({ octave: 4, semitone: 0, units: 96 });
 
 // HyperCard never rejects a note: characters it doesn't know are skipped.

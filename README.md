@@ -4,7 +4,7 @@ Web recreation of the They Might Be Giants _John Henry_ HyperCard stack, origina
 
 Developed October 25-26, 2019 by [Jon Uleis](https://jonuleis.com).
 
-Clicking a song opens its HyperTalk script, which runs live: the stack's own `play` commands and `snd` samples go through a recreation of HyperCard's sound playback, and each note lights up as you hear it. The scripts can be edited and replayed.
+Until 2026, each song played back a recording taken of the original stack with Mini vMac. Now clicking a song plays it, as the stack did: the stack's own `play` commands and `snd` samples go through a recreation of HyperCard's sound playback. Script Editor on the desktop opens any song's HyperTalk script in a window like HyperCard 2.4.1's; press Play and each note lights up as you hear it. Samples lists every sound in the stack, in a Finder list view, and plays each at its own pitch; Instructions explains the `play` command, and Read Me says which parts are new. The originals read only: Copy or New makes a song of your own, kept in this browser and listed in the editor's song menu.
 
 ## Links
 

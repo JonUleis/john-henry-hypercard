@@ -1,58 +1,81 @@
 <template>
   <div class="script-window">
-    <div class="script-window__title">
-      <button
-        class="script-window__close"
-        aria-label="Close"
-        @click="$emit('close')"
-      />
-      <span>Script of card button id {{ song.id }} = "{{ song.name }}"</span>
-      <i class="script-window__zoom" aria-hidden="true" />
-    </div>
-
     <div class="script-window__head">
-      <span v-if="menu" class="head__band" />
-      <span class="head__label" :style="at(14, 26)"
-        ><span>Length: {{ length }}</span></span
-      >
-      <span class="head__label" :class="{ 'is-open': menu }" :style="at(214, 7)"
-        ><span>Handlers:</span></span
+      <span class="head__label" :style="at(14, 7)"><span>Name:</span></span>
+      <span v-if="editable" class="head__field" :style="at(46, 5)">
+        <input
+          :value="song.name"
+          aria-label="Name"
+          maxlength="31"
+          spellcheck="false"
+          autocomplete="off"
+          @input="$emit('rename', $event.target.value)"
+          @change="$event.target.value = song.name"
+        />
+      </span>
+      <span v-else class="head__label head__name" :style="at(48, 7)"
+        ><span>{{ song.name }}</span></span
       >
       <button
         class="popup"
-        :style="at(266, 6)"
-        aria-label="Handlers"
-        :disabled="!handlers.length"
-        @pointerdown.prevent="openMenu"
+        :style="at(178, 5)"
+        aria-label="Songs"
+        @pointerdown.prevent="openMenu($event, 'songs')"
       >
         <svg class="popup__triangle" viewBox="0 0 7 4" :style="at(5, 4)">
           <path :d="$options.chrome.triangle" />
         </svg>
       </button>
-      <ul
-        v-if="menu"
-        class="popup-menu"
-        role="menu"
-        :style="at(266, 6 - menu.current * 12)"
+      <popup-menu
+        v-if="menu === 'songs'"
+        :items="library"
+        :current="Math.max(0, library.findIndex(i => i && i.value === song))"
+        :x="178"
+        :y="5"
+        @choose="choose"
+        @close="menu = null"
+      />
+      <span class="head__label" :style="at(210, 7)"
+        ><span>Length: {{ length }}</span></span
       >
-        <li
-          v-for="(handler, i) in handlers"
-          :key="handler.name"
-          role="menuitem"
-          :class="{
-            'is-current': i === menu.current,
-            'is-hover': i === menu.hover
-          }"
-          @pointerenter="menu.hover = i"
-          @pointerup="jump(handler)"
+      <div class="head__handlers">
+        <span v-if="menu === 'handlers'" class="head__band" />
+        <span
+          class="head__label"
+          :class="{ 'is-open': menu === 'handlers' }"
+          :style="at(0, 7)"
+          ><span>Handlers:</span></span
         >
-          {{ handler.written }}
-        </li>
-      </ul>
+        <button
+          class="popup"
+          :style="at(52, 6)"
+          aria-label="Handlers"
+          :disabled="!handlers.length"
+          @pointerdown.prevent="openMenu($event, 'handlers')"
+        >
+          <svg class="popup__triangle" viewBox="0 0 7 4" :style="at(5, 4)">
+            <path :d="$options.chrome.triangle" />
+          </svg>
+        </button>
+        <popup-menu
+          v-if="menu === 'handlers'"
+          :items="handlerItems"
+          :current="handlerAt"
+          :x="52"
+          :y="6"
+          @choose="jump"
+          @close="menu = null"
+        />
+      </div>
     </div>
 
     <div class="script-window__body">
-      <div ref="scroller" class="script" @scroll="measure" @wheel="wheel">
+      <div
+        ref="scroller"
+        class="script"
+        @pointerdown="halt"
+        @touchstart.passive="halt"
+      >
         <div ref="page" class="script__page">
           <div class="script__rows" aria-hidden="true">
             <i v-for="n in rows" :key="n" />
@@ -68,48 +91,13 @@
             spellcheck="false"
             autocapitalize="off"
             autocomplete="off"
+            :readonly="!editable"
             @input="edit"
           />
         </div>
       </div>
 
-      <div
-        class="scrollbar scrollbar--y"
-        :class="{ 'scrollbar--idle': !scroll.y }"
-      >
-        <button
-          class="scrollbar__arrow"
-          aria-label="Scroll up"
-          @pointerdown.prevent="hold(-1, 'y')"
-        >
-          <svg viewBox="0 0 14 14">
-            <path class="arrow__inside" :d="$options.chrome.up.interior" />
-            <path :d="$options.chrome.up.frame" />
-          </svg>
-        </button>
-        <div
-          ref="trackY"
-          class="scrollbar__track"
-          @pointerdown="page($event, 'y')"
-        >
-          <div
-            v-if="scroll.y"
-            class="scrollbar__thumb"
-            :style="{ top: `calc(${thumb.y} * (100% - 1.6em))` }"
-            @pointerdown.stop="drag($event, 'y')"
-          />
-        </div>
-        <button
-          class="scrollbar__arrow"
-          aria-label="Scroll down"
-          @pointerdown.prevent="hold(1, 'y')"
-        >
-          <svg viewBox="0 0 14 14">
-            <path class="arrow__inside" :d="$options.chrome.down.interior" />
-            <path :d="$options.chrome.down.frame" />
-          </svg>
-        </button>
-      </div>
+      <scroll-bar axis="y" :target="scroller" :step="line" @grab="halt" />
     </div>
 
     <div class="script-window__extras">
@@ -125,50 +113,16 @@
       <button class="mac-btn" @click="playing ? stop() : play()">
         {{ playing ? "Stop" : "Play" }}
       </button>
-      <button class="mac-btn" :disabled="script === original" @click="revert">
-        Revert
+      <button class="mac-btn" @click="$emit('copy', script)">Copy</button>
+      <button class="mac-btn" @click="$emit('fresh')">New</button>
+      <button v-if="editable" class="mac-btn" @click="$refs.confirm.open()">
+        Delete
       </button>
     </div>
 
-    <div
-      class="scrollbar scrollbar--x"
-      :class="{ 'scrollbar--idle': !scroll.x }"
-    >
-      <button
-        class="scrollbar__arrow"
-        aria-label="Scroll left"
-        @pointerdown.prevent="hold(-1, 'x')"
-      >
-        <svg viewBox="0 0 14 14">
-          <path class="arrow__inside" :d="$options.chrome.left.interior" />
-          <path :d="$options.chrome.left.frame" />
-        </svg>
-      </button>
-      <div
-        ref="trackX"
-        class="scrollbar__track"
-        @pointerdown="page($event, 'x')"
-      >
-        <div
-          v-if="scroll.x"
-          class="scrollbar__thumb"
-          :style="{ left: `calc(${thumb.x} * (100% - 1.6em))` }"
-          @pointerdown.stop="drag($event, 'x')"
-        />
-      </div>
-      <button
-        class="scrollbar__arrow"
-        aria-label="Scroll right"
-        @pointerdown.prevent="hold(1, 'x')"
-      >
-        <svg viewBox="0 0 14 14">
-          <path class="arrow__inside" :d="$options.chrome.right.interior" />
-          <path :d="$options.chrome.right.frame" />
-        </svg>
-      </button>
-      <svg class="script-window__size" viewBox="0 0 14 14" aria-hidden="true">
-        <path :d="$options.chrome.size" />
-      </svg>
+    <div class="script-window__bottom">
+      <scroll-bar axis="x" :target="scroller" :step="char" @grab="halt" />
+      <size-box />
     </div>
 
     <mac-alert
@@ -176,59 +130,44 @@
       :message="error ? error.message : ''"
       @close="dismiss"
     />
+    <mac-alert
+      ref="confirm"
+      :message="`Delete “${song.name}”? This can't be undone.`"
+      confirm="Delete"
+      @close="yes => yes && $emit('remove')"
+    />
   </div>
 </template>
 
 <script>
 import art from "../hypercard/art.json";
-import { annotate, format, parse } from "../hypercard/hypertalk";
+import { PITCHES, annotate, format, parse } from "../hypercard/hypertalk";
 import { sounds } from "../hypercard/player";
-import at from "../at";
+import { at } from "../mac";
 import MacAlert from "./MacAlert.vue";
-
-// Touch screens can cancel a press instead of lifting it
-const onRelease = done => {
-  const end = () => {
-    window.removeEventListener("pointerup", end);
-    window.removeEventListener("pointercancel", end);
-    done();
-  };
-  window.addEventListener("pointerup", end);
-  window.addEventListener("pointercancel", end);
-};
+import PopupMenu from "./PopupMenu.vue";
+import ScrollBar from "./ScrollBar.vue";
+import SizeBox from "./SizeBox.vue";
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
 const escape = text => text.replace(/[&<>]/g, c => ESCAPES[c]);
 const lineOf = (text, offset) => text.slice(0, offset).split("\n").length - 1;
 
-// What each scroll bar reads and moves, and the step its arrows take
-const AXES = {
-  y: {
-    offset: "scrollTop",
-    size: "scrollHeight",
-    client: "clientHeight",
-    thumb: "offsetHeight",
-    track: "trackY",
-    unit: "line"
-  },
-  x: {
-    offset: "scrollLeft",
-    size: "scrollWidth",
-    client: "clientWidth",
-    thumb: "offsetWidth",
-    track: "trackX",
-    unit: "char"
-  }
-};
-
 export default {
   name: "ScriptWindow",
-  components: { MacAlert },
-  pitches: "C C# D D# E F F# G G# A A# B".split(" "),
+  components: { MacAlert, PopupMenu, ScrollBar, SizeBox },
+  pitches: PITCHES,
+  // Where HyperCard opens it over this card, below the card's title bar, and
+  // the least that keeps the strip of extras whole, in Mac pixels
+  frame: { x: 21, y: 42, w: 472, h: 317 },
+  smallest: { w: 450, h: 150 },
   chrome: art.chrome,
   props: {
     song: { type: Object, required: true },
-    script: { type: String, required: true },
+    // A song of your own; the stack's own read only
+    editable: { type: Boolean, default: false },
+    // The song menu's items
+    library: { type: Array, required: true },
     player: { type: Object, required: true }
   },
   data() {
@@ -240,20 +179,33 @@ export default {
       activeSound: null,
       activeCalls: [],
       played: {},
-      scroll: { x: false, y: false },
-      thumb: { x: 0, y: 0 },
-      menu: null
+      scroller: null,
+      // A row and a character of Monaco 9, in CSS pixels
+      line: 0,
+      char: 0,
+      menu: null,
+      handlerAt: 0
     };
   },
   computed: {
-    original() {
-      return format(this.song.script);
+    // HyperCard indents a script as it opens it in the editor
+    script() {
+      return this.editable ? this.song.script : format(this.song.script);
+    },
+    // Rows holding nothing but a comment, which mark off a script's sections
+    dividers() {
+      return this.script
+        .split("\n")
+        .flatMap((text, row) => (/^\s*--/.test(text) ? [row] : []));
     },
     length() {
       return this.script.length.toLocaleString("en-US");
     },
     rows() {
       return this.script.split("\n").length;
+    },
+    handlerItems() {
+      return this.handlers.map(h => ({ label: h.written, value: h }));
     },
     handlers() {
       try {
@@ -290,38 +242,31 @@ export default {
     }
   },
   created() {
-    // The handler a `send` is running, with the rows it spans
+    // The handler holding the sounding note, the rows it spans, whether a
+    // `send` called it, and the rows of the part its comment lines mark off
     this.section = null;
-    this.wheeled = { x: 0, y: 0 };
+    // The section the last note sounded in
+    this.left = null;
     this.still = matchMedia("(prefers-reduced-motion: reduce)");
   },
   mounted() {
-    // HyperCard indents a script as it opens it in the editor, and puts the
-    // insertion point at its start
-    const formatted = format(this.script);
-    if (formatted !== this.script) this.$emit("update:script", formatted);
+    this.scroller = this.$refs.scroller;
     this.layout();
     this.resized = new ResizeObserver(this.layout);
     // The page grows when Monaco 9 arrives, which may be after it opens
     [this.$refs.scroller, this.$refs.page].forEach(el =>
       this.resized.observe(el)
     );
-    this.$nextTick(() => {
-      this.$refs.input.setSelectionRange(0, 0);
-      this.play();
-    });
+    // HyperCard opens a script with the insertion point at its start
+    this.$nextTick(() => this.$refs.input.setSelectionRange(0, 0));
   },
   beforeDestroy() {
+    this.halt();
     this.resized.disconnect();
-    this.player.stop();
-    this.release();
-    this.closeMenu();
+    // The player may be another window's by now
+    if (this.playing) this.player.stop();
   },
-  watch: {
-    script() {
-      this.$nextTick(this.measure);
-    }
-  },
+
   methods: {
     at,
     classes(mark) {
@@ -341,12 +286,10 @@ export default {
       return active ? `${mark.kind} is-active` : mark.kind;
     },
 
+    // The player ends what it was playing first, this window's own included,
+    // so this window takes up playing only after
     play() {
       this.player.unlock();
-      this.reset();
-      this.played = {};
-      this.seen = new Set();
-      this.playing = true;
       this.player.play(this.script, {
         onNote: this.onNote,
         onEnd: this.finish,
@@ -356,10 +299,13 @@ export default {
           this.$refs.alert.open();
         }
       });
+      this.reset();
+      this.played = {};
+      this.seen = new Set();
+      this.playing = true;
     },
     stop() {
       this.player.stop();
-      this.finish();
     },
     finish() {
       this.playing = false;
@@ -370,6 +316,7 @@ export default {
       this.activeSound = null;
       this.activeCalls = [];
       this.section = null;
+      this.left = null;
     },
 
     onNote(event) {
@@ -389,65 +336,110 @@ export default {
       this.activeSound = event.soundToken.start;
       this.activeCalls = event.stack.filter(f => f.from).map(f => f.from.start);
       const inner = event.stack[event.stack.length - 1];
-      if (!inner.from) this.section = null;
-      else if (
-        !this.section ||
-        this.section.top !== lineOf(this.script, inner.start)
-      ) {
-        this.section = {
-          top: lineOf(this.script, inner.start),
-          bottom: lineOf(this.script, inner.end)
-        };
-      }
+      const top = lineOf(this.script, inner.start);
+      const bottom = lineOf(this.script, inner.end);
+      const at = lineOf(this.script, event.token.start);
+      const marks = this.dividers.filter(row => row > top && row < bottom);
+      const before = marks.filter(row => row <= at);
+      const after = marks.filter(row => row > at).map(row => row - 1);
+      this.section = {
+        top,
+        bottom,
+        sent: Boolean(inner.from),
+        part: marks.length
+          ? [Math.max(top, ...before), Math.min(bottom, ...after)]
+          : null
+      };
       this.$nextTick(this.follow);
     },
 
-    // Brings in a sent handler that fits from its top, and holds still while
-    // it plays; otherwise turns the page once the sounding note reaches the bottom
-    // fifth, so the lines coming up stay readable
+    // Brings in a sent handler whole when it fits, or else the part between
+    // comment lines the note is in, and then holds still; otherwise turns the
+    // page once the sounding note reaches the bottom fifth, so the lines coming
+    // up stay readable, until the handler's end is in view
     follow() {
       const text = this.$refs.page;
       const el =
         text.querySelector(".is-current") ||
         text.querySelector(".sound.is-active");
-      if (!el) return;
+      if (!el || !this.section) return;
       const s = this.$refs.scroller;
       const first = Math.round(s.scrollTop / this.line);
       const shown = Math.floor((s.clientHeight - this.inset) / this.line);
-      const section = this.section;
+      const { top, bottom, sent, part } = this.section;
+      const last = first + shown - 1;
       let row = first;
-      if (section && section.bottom - section.top < shown) {
-        if (section.top < first || section.bottom >= first + shown) {
-          row = section.top;
-        }
+      if (sent && bottom - top < shown) {
+        if (top < first || bottom > last) row = top;
+      } else if (part && part[1] - part[0] < shown) {
+        if (part[0] < first || part[1] > last) row = part[0];
       } else {
         const at = Math.round((el.offsetTop - this.inset) / this.line);
-        if (at < first || at > first + shown * 0.8) {
-          row = Math.round(at - shown / 3);
-        }
+        const ahead = at > first + shown * 0.8 && bottom > last;
+        if (at < first) row = this.backUp(at, shown);
+        else if (at > last || ahead) row = Math.round(at - shown / 3);
       }
+      this.left = this.section;
       row = Math.max(0, row);
-      // Lines don't wrap, so a note may also sit off to one side
+      // Lines don't wrap, so a note may sit off to one side; a new line starts
+      // back at the left margin
       const x = el.offsetLeft;
-      let left = s.scrollLeft;
+      let left = el.offsetTop === this.followed ? s.scrollLeft : 0;
       if (x < left || x + el.offsetWidth > left + s.clientWidth) {
         left = Math.max(0, x - s.clientWidth / 3);
         left = Math.round(left / this.char) * this.char;
       }
-      if (row === first && left === s.scrollLeft) return;
-      const behavior = this.still.matches ? "auto" : "smooth";
-      s.scrollTo({ top: row * this.line, left, behavior });
+      this.followed = el.offsetTop;
+      if (row !== first || left !== s.scrollLeft) {
+        this.glide(row * this.line, left);
+      }
+    },
+    // Going back up to a caller keeps the handler it last sent to in view
+    // when both fit, so the two don't take turns; otherwise it shows as much
+    // of the caller as fits from the sounding line to its end
+    backUp(at, shown) {
+      const { top, bottom } = this.section;
+      const left = this.left;
+      if (left && left.top > at && left.bottom - at < shown) {
+        return Math.max(top, left.bottom - shown + 1);
+      }
+      return Math.max(top, Math.min(at - 1, bottom - shown + 1));
+    },
+    // Scrolls a row a frame, as holding a scroll arrow does, so the text keeps
+    // to its rows on the way; sideways it moves a few characters a frame
+    glide(top, left) {
+      this.halt();
+      const s = this.$refs.scroller;
+      const from = { top: s.scrollTop, left: s.scrollLeft };
+      const rows = Math.round((top - from.top) / this.line);
+      const chars = Math.round((left - from.left) / this.char);
+      const frames = this.still.matches
+        ? 1
+        : Math.max(1, Math.abs(rows), Math.ceil(Math.abs(chars) / 4));
+      let frame = 0;
+      const step = () => {
+        frame++;
+        if (frame === frames) {
+          s.scrollTop = top;
+          s.scrollLeft = left;
+          return;
+        }
+        s.scrollTop =
+          from.top + Math.round((rows * frame) / frames) * this.line;
+        s.scrollLeft =
+          from.left + Math.round((chars * frame) / frames) * this.char;
+        this.gliding = requestAnimationFrame(step);
+      };
+      step();
+    },
+    halt() {
+      cancelAnimationFrame(this.gliding);
     },
 
     edit(e) {
       if (this.playing) this.stop();
       this.played = {};
-      this.$emit("update:script", e.target.value);
-    },
-    revert() {
-      this.stop();
-      this.played = {};
-      this.$emit("update:script", this.original);
+      this.$emit("edit", e.target.value);
     },
 
     // HyperCard selects the line it couldn't run
@@ -468,48 +460,34 @@ export default {
 
     // The Handlers menu opens with the handler holding the insertion point
     // over the button, and picking one scrolls it to the top
-    openMenu(e) {
+    openMenu(e, menu) {
       // A touch holds on to the button it pressed; letting go lets a drag
       // reach the items, as a mouse does
       if (e.target.hasPointerCapture(e.pointerId)) {
         e.target.releasePointerCapture(e.pointerId);
       }
       const caret = this.$refs.input.selectionStart;
-      const current = Math.max(
+      this.handlerAt = Math.max(
         0,
         this.handlers.filter(h => h.start <= caret).length - 1
       );
-      this.menu = { current, hover: current };
-      // The press that opened the menu lifts after this, and mustn't close it
-      this.listen = setTimeout(() =>
-        window.addEventListener("pointerup", this.closeMenu)
-      );
+      this.menu = menu;
     },
-    closeMenu(e) {
-      if (e && e.target.closest(".popup")) return;
-      clearTimeout(this.listen);
+    choose(song) {
       this.menu = null;
-      window.removeEventListener("pointerup", this.closeMenu);
+      if (song !== this.song) this.$emit("choose", song);
     },
     jump(handler) {
+      this.halt();
       const input = this.$refs.input;
       input.focus();
       input.setSelectionRange(handler.start, handler.start);
       this.$refs.scroller.scrollTop =
         lineOf(this.script, handler.start) * this.line;
       this.$refs.scroller.scrollLeft = 0;
-      this.closeMenu();
+      this.menu = null;
     },
 
-    measure() {
-      const s = this.$refs.scroller;
-      if (!s) return;
-      for (const [axis, { size, client, offset }] of Object.entries(AXES)) {
-        const range = s[size] - s[client];
-        this.scroll[axis] = range > 0;
-        this.thumb[axis] = range > 0 ? s[offset] / range : 0;
-      }
-    },
     // Metrics change only with the window's size
     layout() {
       const style = getComputedStyle(this.$refs.input);
@@ -517,74 +495,9 @@ export default {
       // Monaco 9 sets every character 6 pixels wide
       this.char = (parseFloat(style.fontSize) * 6) / 9;
       this.inset = parseFloat(getComputedStyle(this.$refs.page).paddingTop);
-      this.measure();
-    },
-    hold(direction, axis) {
-      const s = this.$refs.scroller;
-      const { offset, unit } = AXES[axis];
-      const step = () => {
-        s[offset] += direction * this[unit];
-      };
-      step();
-      this.release();
-      this.repeat = setTimeout(() => {
-        this.repeat = setInterval(step, 50);
-      }, 300);
-      onRelease(this.release);
-    },
-    // A Mac of the time scrolled only by whole lines, so a wheel or trackpad
-    // steps once its movement adds up to one; phones keep their own swipe
-    wheel(e) {
-      if (e.ctrlKey) return;
-      e.preventDefault();
-      const s = this.$refs.scroller;
-      for (const [axis, delta] of [["y", e.deltaY], ["x", e.deltaX]]) {
-        if (!delta) continue;
-        const { offset, client, unit } = AXES[axis];
-        const size = this[unit];
-        const scale = [1, size, s[client]][e.deltaMode];
-        // A turn back starts over, rather than first paying off the way out
-        const held = Math.sign(this.wheeled[axis]) === Math.sign(delta);
-        const total = (held ? this.wheeled[axis] : 0) + delta * scale;
-        const steps = Math.trunc(total / size);
-        s[offset] += steps * size;
-        this.wheeled[axis] = total - steps * size;
-      }
-    },
-    release() {
-      clearTimeout(this.repeat);
-      clearInterval(this.repeat);
-    },
-    page(e, axis) {
-      const s = this.$refs.scroller;
-      const { offset, client, unit } = AXES[axis];
-      const forward = this.along(e, axis).at > this.thumb[axis] ? 1 : -1;
-      s[offset] += forward * (s[client] - this[unit]);
-    },
-    // The card turns 90° on phones held upright, so a track may run across
-    // the screen, and a vertical one then runs right to left
-    along(e, axis) {
-      const track = this.$refs[AXES[axis].track];
-      const r = track.getBoundingClientRect();
-      if (r.height > r.width) {
-        return { at: (e.clientY - r.top) / r.height, length: r.height };
-      }
-      const offset = axis === "y" ? r.right - e.clientX : e.clientX - r.left;
-      return { at: offset / r.width, length: r.width };
-    },
-    drag(e, axis) {
-      const s = this.$refs.scroller;
-      const { offset, size, client } = AXES[axis];
-      const start = this.along(e, axis);
-      const from = s[offset];
-      const thumb = e.target[AXES[axis].thumb];
-      const move = m => {
-        const moved = (this.along(m, axis).at - start.at) * start.length;
-        s[offset] =
-          from + (moved / (start.length - thumb)) * (s[size] - s[client]);
-      };
-      window.addEventListener("pointermove", move);
-      onRelease(() => window.removeEventListener("pointermove", move));
+      // Room below the last line, so even the end of the script stops on a row
+      const room = (this.$refs.scroller.clientHeight - this.inset) % this.line;
+      this.$refs.page.style.paddingBottom = `${room}px`;
     }
   }
 };
@@ -592,25 +505,6 @@ export default {
 
 <style lang="scss">
 @import "../window";
-
-// A popup's one-pixel shadow, set off by a pixel's gap
-%popup-shadow::after {
-  border: solid;
-  border-width: 0 0.1em 0.1em 0;
-  content: "";
-  inset: 0.2em -0.2em -0.2em 0.2em;
-  pointer-events: none;
-  position: absolute;
-}
-
-%bare-button {
-  background: none;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  margin: 0;
-  padding: 0;
-}
 
 // Per pitch class: its color, a shade of it readable as text on white
 // (4.5:1), and the text color readable on it
@@ -682,72 +576,27 @@ $pitches: (
   )
 );
 
-// System 7's 25% gray, lined up with the window's content as QuickDraw lines
-// up a pattern
-$dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='2'%3E%3Cpath d='M0 0h1v1H0zM2 1h1v1H2z'/%3E%3C/svg%3E");
-
-// HyperCard 2.4.1's script editor, where it opens over this stack's card;
-// the strip of extras above the bottom scroll bar is this version's own
+// HyperCard 2.4.1's script editor inside its window; the strip of extras above
+// the bottom scroll bar is this version's own
 .script-window {
-  background: #fff;
-  border: 0.1em solid;
-  box-shadow: 0.1em 0.1em #000;
   display: flex;
+  flex: 1;
   flex-direction: column;
-  height: 31.7em;
-  left: 2em;
-  position: absolute;
-  text-align: left;
-  top: 2.3em;
-  width: 47.2em;
+  min-height: 0;
 
-  &__title {
-    @include title-bar;
-    display: flex;
-    flex: none;
-    justify-content: center;
-    white-space: nowrap;
-
-    span {
-      background: #fff;
-      font-size: 1.2em;
-      line-height: 1.25;
-      margin-top: calc(0.1em / 1.2);
-      padding: 0 calc(0.6em / 1.2);
-      position: relative;
-    }
-  }
-
-  &__close {
-    @extend %bare-button;
-    @include title-box;
-    left: 0.8em;
-    z-index: 1;
-
-    &:active {
-      background: linear-gradient(#000, #000) center / 0.3em 0.3em no-repeat
-        #fff;
-    }
-  }
-
-  &__zoom {
-    @include zoom-box;
-    right: 0.8em;
-  }
-
+  // HyperCard's header: Length, and Handlers keeping to the right edge as the
+  // window is sized
   &__head {
     border-bottom: 0.1em solid;
     flex: none;
-    height: 4.7em;
+    height: 2.7em;
     position: relative;
   }
 
-  // The text clips a little in from the window's edge, as it scrolls sideways
   &__body {
     display: flex;
     flex: 1;
     min-height: 0;
-    padding-left: 1.4em;
   }
 
   &__extras {
@@ -756,25 +605,19 @@ $dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='
     display: flex;
     flex: none;
     gap: 0.8em;
-    height: 2.2em;
+    height: 3.3em;
     padding: 0 0.8em;
   }
 
-  &__size {
-    border-left: 0.1em solid;
-    box-sizing: content-box;
-    display: block;
+  &__bottom {
+    display: flex;
     flex: none;
-    height: 1.4em;
-    shape-rendering: crispEdges;
-    width: 1.4em;
   }
 }
 
-.head__label span,
-.popup-menu li {
+.head__label span {
   display: block;
-  font: 0.9em / calc(12 / 9) "Geneva 9";
+  @include geneva-9;
   white-space: nowrap;
 }
 
@@ -786,11 +629,55 @@ $dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='
   }
 }
 
+// A long name stops short of the song menu; the title bar shows it whole
+.head__name span {
+  max-width: calc(12.8em / 0.9);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// A field in a box of its own, placed in Mac pixels like the labels, with
+// its smaller type inside
+.head__field {
+  height: 1.4em;
+  position: absolute;
+  width: 12.8em;
+
+  input {
+    @include geneva-9;
+    background: #fff;
+    border: calc(0.1em / 0.9) solid;
+    border-radius: 0;
+    color: inherit;
+    height: 100%;
+    margin: 0;
+    outline: none;
+    padding: 0 calc(0.2em / 0.9);
+    -webkit-user-select: text;
+    user-select: text;
+    width: 100%;
+
+    // System 7 inverts selected text
+    &::selection {
+      background: #000;
+      color: #fff;
+    }
+  }
+}
+
 // The open menu's title turns over with the item under the pointer
+.head__handlers {
+  bottom: 0;
+  position: absolute;
+  right: 1.4em;
+  top: 0;
+  width: 7.1em;
+}
+
 .head__band {
   background: #000;
   height: 1.2em;
-  left: 21em;
+  left: -0.4em;
   position: absolute;
   top: 0.7em;
   width: 5.6em;
@@ -814,33 +701,6 @@ $dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='
   }
 }
 
-.popup-menu {
-  @extend %popup-shadow;
-  background: #fff;
-  border: 0.1em solid;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  position: absolute;
-  z-index: 2;
-
-  li {
-    padding: 0 1em 0 calc(1.2em / 0.9);
-    position: relative;
-
-    &.is-hover {
-      background: #000;
-      color: #fff;
-    }
-
-    &.is-current::before {
-      content: "•";
-      left: calc(0.2em / 0.9);
-      position: absolute;
-    }
-  }
-}
-
 // Scrolling stops only on whole rows, so the text keeps to the same lines
 .script {
   flex: 1;
@@ -856,7 +716,7 @@ $dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='
   // As wide as the longest line, so scrolling sideways stops at its end
   &__page {
     min-width: 100%;
-    padding: 0.3em 0.6em 0 0.5em;
+    padding: 0.3em 0.6em 0 1.9em;
     position: relative;
     width: max-content;
   }
@@ -895,7 +755,7 @@ $dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='
     caret-color: #000;
     color: transparent;
     height: calc(100% - 0.3em / 0.9);
-    left: calc(0.5em / 0.9);
+    left: calc(1.9em / 0.9);
     outline: none;
     overflow: hidden;
     padding: 0;
@@ -903,7 +763,7 @@ $dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='
     resize: none;
     top: calc(0.3em / 0.9);
     user-select: text;
-    width: calc(100% - 1.1em / 0.9);
+    width: calc(100% - 2.5em / 0.9);
 
     &::selection {
       background: rgba(#000, 0.25);
@@ -928,101 +788,6 @@ $dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='
   .p#{$pitch}.is-current {
     background: nth($colors, 1);
     color: nth($colors, 3);
-  }
-}
-
-.scrollbar {
-  display: flex;
-  flex: none;
-
-  &--y {
-    border-left: 0.1em solid;
-    flex-direction: column;
-    width: 1.5em;
-  }
-
-  &--x {
-    border-top: 0.1em solid;
-    height: 1.5em;
-  }
-
-  &__arrow {
-    @extend %bare-button;
-    display: block;
-    flex: none;
-    touch-action: none;
-
-    svg {
-      display: block;
-      height: 1.4em;
-      shape-rendering: crispEdges;
-      width: 1.4em;
-    }
-
-    .arrow__inside {
-      fill: none;
-    }
-
-    &:active .arrow__inside {
-      fill: #000;
-    }
-  }
-
-  &--y &__arrow {
-    height: 1.5em;
-
-    &:first-child {
-      border-bottom: 0.1em solid;
-    }
-
-    &:last-child {
-      border-top: 0.1em solid;
-    }
-  }
-
-  &--x &__arrow {
-    width: 1.5em;
-
-    &:first-child {
-      border-right: 0.1em solid;
-    }
-
-    &:nth-child(3) {
-      border-left: 0.1em solid;
-    }
-  }
-
-  &__track {
-    background: $dots 0 0 / 0.4em 0.2em;
-    flex: 1;
-    position: relative;
-  }
-
-  &--x &__track {
-    background-position: 0.1em 0.1em;
-  }
-
-  &--idle &__track {
-    background: #fff;
-  }
-
-  &__thumb {
-    background: #fff;
-    border: 0.1em solid;
-    position: absolute;
-    touch-action: none;
-  }
-
-  &--y &__thumb {
-    height: 1.6em;
-    left: 0;
-    right: 0;
-  }
-
-  &--x &__thumb {
-    bottom: 0;
-    top: 0;
-    width: 1.6em;
   }
 }
 

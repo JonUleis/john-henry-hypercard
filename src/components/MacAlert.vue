@@ -7,7 +7,22 @@
   >
     <p id="alert-message">{{ message }}</p>
     <form method="dialog">
-      <button class="mac-btn mac-btn--default" autofocus>OK</button>
+      <button
+        v-if="confirm"
+        class="mac-btn mac-btn--default"
+        value="cancel"
+        autofocus
+      >
+        Cancel
+      </button>
+      <button
+        class="mac-btn"
+        :class="{ 'mac-btn--default': !confirm }"
+        value="confirm"
+        :autofocus="!confirm"
+      >
+        {{ confirm || "OK" }}
+      </button>
     </form>
   </dialog>
 </template>
@@ -18,13 +33,18 @@ import snap from "../snap";
 export default {
   name: "MacAlert",
   props: {
-    message: { type: String, required: true }
+    message: { type: String, required: true },
+    // An action that can't be undone, named on its button beside Cancel,
+    // which stays the default so Return can't do it by mistake
+    confirm: { type: String, default: "" }
   },
   beforeDestroy() {
     window.removeEventListener("resize", this.snap);
   },
   methods: {
     async open() {
+      // Escape closes it as Cancel would
+      this.$refs.dialog.returnValue = "";
       this.$refs.dialog.showModal();
       await this.$nextTick();
       this.snap();
@@ -32,7 +52,7 @@ export default {
     },
     closed() {
       window.removeEventListener("resize", this.snap);
-      this.$emit("close");
+      this.$emit("close", this.$refs.dialog.returnValue === "confirm");
     },
     snap() {
       snap(this.$refs.dialog);
@@ -66,8 +86,10 @@ export default {
     color: #999;
   }
 
+  // Its heavy outline already says Return presses it
   &--default {
     box-shadow: 0 0 0 0.2em #fff, 0 0 0 0.5em #000;
+    outline: none;
   }
 }
 
@@ -76,6 +98,7 @@ export default {
   border: 0.1em solid;
   box-shadow: inset 0 0 0 0.2em #fff, inset 0 0 0 0.3em #000, 0.1em 0.1em #000;
   color: #000;
+  outline: none;
   padding: 1.5em 1.9em 1.9em;
   width: 30em;
 
@@ -97,6 +120,9 @@ export default {
   }
 
   form {
+    display: flex;
+    gap: 1.2em;
+    justify-content: flex-end;
     margin: 0;
   }
 
@@ -104,11 +130,8 @@ export default {
     font-size: 1.2em;
     line-height: 1.25;
     margin: 0 0 calc(1.4em / 1.2);
-  }
-
-  .mac-btn {
-    display: block;
-    margin-left: auto;
+    text-align: left;
+    white-space: pre-line;
   }
 }
 </style>
