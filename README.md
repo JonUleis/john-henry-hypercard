@@ -9,10 +9,10 @@ Until 2026, each song played back a recording taken of the original stack with M
 ## Links
 
 **Check it out**
-🎸 https://tmbg.app/
+🎸 https://johnhenry.tmbg.app/
 
 **Original HyperCard stack** (thanks [Mike Buffington](http://mikebuffington.net/))
-🎵 https://tmbg.app/hc.zip
+🎵 https://johnhenry.tmbg.app/hc.zip
 
 **2004 Flash port by Bryce Hurst**
 🎹 http://tmbg.bryceland.com/JHstack.php
