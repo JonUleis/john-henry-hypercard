@@ -117,16 +117,18 @@ export default {
       y: Math.round(moved - top)
     };
     window.addEventListener("pointerup", this.release);
-    // The press that opened it is still on its way up to the window
-    this.listen = setTimeout(() =>
-      window.addEventListener("pointerdown", this.press)
-    );
+    // The press or key that opened it is still on its way up to the window
+    this.listen = setTimeout(() => {
+      window.addEventListener("pointerdown", this.press);
+      window.addEventListener("keydown", this.key);
+    });
   },
   beforeDestroy() {
     clearTimeout(this.listen);
     clearTimeout(this.blink);
     window.removeEventListener("pointerdown", this.press);
     window.removeEventListener("pointerup", this.release);
+    window.removeEventListener("keydown", this.key);
   },
   methods: {
     at,
@@ -158,6 +160,26 @@ export default {
     // before the menu could see it
     press() {
       this.held = false;
+    },
+    // Opened from the keyboard, the arrow keys move through the items, Return
+    // or Space chooses one and Escape closes it
+    key(e) {
+      if (this.blinking) return;
+      const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (step) {
+        e.preventDefault();
+        const n = this.items.length;
+        let i = this.hover === null ? this.current : this.hover;
+        do i = (i + step + n) % n;
+        while (!this.items[i]);
+        this.hover = i;
+        this.$el.children[i].scrollIntoView({ block: "nearest" });
+      } else if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (this.items[this.hover]) this.choose(this.hover);
+      } else if (e.key === "Escape" || e.key === "Tab") {
+        this.$emit("close");
+      }
     },
     release(e) {
       if (this.blinking) return;

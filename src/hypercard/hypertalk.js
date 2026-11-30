@@ -191,8 +191,22 @@ const hasTempo = tokens =>
   tokens[2] && tokens[2].text.toLowerCase() === "tempo";
 const noteTokens = tokens => tokens.slice(hasTempo(tokens) ? 4 : 2);
 
+// The stack's chord samples, as their partials show: the half steps above the
+// note played of the others they sound
+const CHORDS = {
+  trr: [4, 7],
+  tr1: [4, 7],
+  tr2: [4, 7],
+  tmr: [3, 7],
+  tm1: [3, 7],
+  tm2: [3, 7],
+  or5: [7],
+  hp5: [7]
+};
+
 // What each word of a script is, for drawing it: the sound and notes of every
-// `play`, and every `send` or handler call.
+// `play`, with the pitch classes each note sounds, and every `send` or handler
+// call.
 export function annotate(script, sounds) {
   const { lines, handlers } = parse(script);
   const marks = [];
@@ -200,13 +214,17 @@ export function annotate(script, sounds) {
     if (!tokens.length) continue;
     const command = tokens[0].text.toLowerCase();
     if (command === "play" && tokens[1]) {
-      const sound = sounds[tokens[1].text.toLowerCase()];
+      const name = tokens[1].text.toLowerCase();
+      const sound = sounds[name];
+      const above = CHORDS[name] || [];
       marks.push({ ...tokens[1], kind: "sound" });
       const state = freshNotes();
       for (const token of noteTokens(tokens)) {
         const { midi } = readNote(token.text, state);
         const rest = midi === 0 || (sound && sound.silent);
-        marks.push({ ...token, kind: "note", pitch: rest ? null : midi % 12 });
+        const pitch = rest ? null : midi % 12;
+        const heard = rest ? [] : [pitch, ...above.map(n => (midi + n) % 12)];
+        marks.push({ ...token, kind: "note", pitch, heard });
       }
     } else if (command === "send" && tokens[1]) {
       marks.push({ start: tokens[0].start, end: tokens[1].end, kind: "call" });

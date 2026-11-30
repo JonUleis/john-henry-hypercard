@@ -131,7 +131,7 @@
           :library="library"
           :editable="owns(song)"
           :player="player"
-          @choose="show"
+          @choose="pick"
           @edit="update(song, { script: $event })"
           @rename="rename"
           @copy="show(add(`${song.name} copy`, $event))"
@@ -175,11 +175,12 @@
       >
         <instructions-window />
       </mac-window>
-      <open-dialog
-        ref="open"
-        :items="library"
-        @open="openSong"
-        @fresh="fresh"
+      <input
+        ref="file"
+        type="file"
+        accept=".txt,text/plain"
+        hidden
+        @change="importFile"
       />
     </div>
     <footer ref="footer">
@@ -208,7 +209,6 @@ import IconColumn from "./components/IconColumn.vue";
 import InstructionsWindow from "./components/InstructionsWindow.vue";
 import MacAlert from "./components/MacAlert.vue";
 import MacWindow from "./components/MacWindow.vue";
-import OpenDialog from "./components/OpenDialog.vue";
 import ReadMeWindow from "./components/ReadMeWindow.vue";
 import SamplesWindow from "./components/SamplesWindow.vue";
 import ScriptWindow from "./components/ScriptWindow.vue";
@@ -218,7 +218,16 @@ import { at } from "./mac";
 import fit from "./fit";
 import stack from "./hypercard/stack.json";
 import snap from "./snap";
-import songs, { add, owns, remove, taken, update } from "./songs";
+import songs, {
+  MAX_SCRIPT,
+  add,
+  owns,
+  recall,
+  remember,
+  remove,
+  taken,
+  update
+} from "./songs";
 
 const stock = {};
 stack.songs.forEach(song => (stock[song.name] = song));
@@ -246,6 +255,10 @@ const ALBUM = [
   "Stomp Box",
   "The End of the Tour"
 ].map(name => stock[name]);
+
+// The song menu's commands, after its songs
+const IMPORT = "import";
+const EXPORT = "export";
 
 // The card's painted introduction, line by line: bold runs, and two words the
 // painting nudges a pixel off Times 12's spacing
@@ -278,7 +291,6 @@ export default {
     InstructionsWindow,
     MacAlert,
     MacWindow,
-    OpenDialog,
     ReadMeWindow,
     SamplesWindow,
     ScriptWindow
@@ -327,7 +339,8 @@ export default {
         ? `Script of "${name}"`
         : `Script of card button id ${id} = "${name}"`;
     },
-    // The editor's song menu: the album by track number, then yours
+    // The editor's song menu: the album by track number, then yours, then
+    // commands, as classic pop-ups ended in an "Other…"
     library() {
       const album = ALBUM.map((song, i) => ({
         label: `${i + 1}. ${song.name}`,
@@ -337,7 +350,11 @@ export default {
         label: song.name,
         value: song
       }));
-      return mine.length ? [...album, null, ...mine] : album;
+      const commands = [{ label: "Import…", value: IMPORT }];
+      if (owns(this.song)) commands.push({ label: "Export…", value: EXPORT });
+      return [album, mine, commands]
+        .filter(group => group.length)
+        .flatMap((group, i) => (i ? [null, ...group] : group));
     },
     icons() {
       return this.$options.desktop.map(item => ({
@@ -416,10 +433,48 @@ export default {
         }
       });
     },
-    // Opening the application asks which song, as Standard File did
+    // It opens on the song it last showed, as HyperCard opened straight onto
+    // a script
     edit() {
       if (this.isOpen("editor")) this.front("editor");
-      else this.$refs.open.open(this.song);
+      else this.openSong(this.song || recall(stock) || stock["Snail Shell"]);
+    },
+    pick(value) {
+      if (value === IMPORT) this.$refs.file.click();
+      else if (value === EXPORT) this.exportSong();
+      else this.show(value);
+    },
+    // Any text file is a script; its name, less the extension, is the song's
+    async importFile(e) {
+      const [file] = e.target.files;
+      e.target.value = "";
+      if (!file) return;
+      const refuse = () => {
+        this.error = `"${
+          file.name
+        }" is longer than the ${MAX_SCRIPT.toLocaleString(
+          "en-US"
+        )} characters a song can hold.`;
+        this.$refs.alert.open();
+      };
+      // UTF-8 takes at most 3 bytes for each character counted here
+      if (file.size > 3 * MAX_SCRIPT) return refuse();
+      const script = (await file.text())
+        .replace(/^\uFEFF/, "")
+        .replace(/\r\n?/g, "\n");
+      if (script.length > MAX_SCRIPT) return refuse();
+      const name = file.name.replace(/\.[^.]*$/, "").trim() || "untitled";
+      this.openSong(add(name, script));
+    },
+    exportSong() {
+      const { name, script } = this.song;
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(
+        new Blob([script], { type: "text/plain" })
+      );
+      link.download = `${name.replace(/[/\\:*?"<>|]/g, "-")}.txt`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href));
     },
     openSong(song) {
       this.show(song);
@@ -444,6 +499,7 @@ export default {
     show(song) {
       this.song = song;
       this.take++;
+      remember(song);
     },
     front(name) {
       if (this.atFront(name)) return;

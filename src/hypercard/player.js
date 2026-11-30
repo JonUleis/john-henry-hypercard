@@ -49,6 +49,18 @@ export default class Player {
     this.node.port.postMessage({ type: "samples", bytes }, [bytes]);
   }
 
+  // The synthesizer's output, for the editor's scope to draw; there is none
+  // until a first click starts the sound. The most it holds, about 0.7 s,
+  // reaches back past a Bluetooth headset's latency to what is audible.
+  get analyser() {
+    if (!this.node) return null;
+    if (!this.scope) {
+      this.scope = new AnalyserNode(this.ctx, { fftSize: 32768 });
+      this.node.connect(this.scope);
+    }
+    return this.scope;
+  }
+
   async play(script, { onNote = () => {}, onEnd = () => {}, onError }) {
     this.stop();
     const session = {

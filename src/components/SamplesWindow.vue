@@ -16,20 +16,21 @@ import stack from "../hypercard/stack.json";
 import FinderList from "./FinderList.vue";
 
 // What each sound is, by ear, and for the chords by their partials: Tr and Tm
-// are C major and C minor triads, R in root position and 1 and 2 inverted. A
-// question mark is a guess; JF and JL are the John speaking
+// are C major and C minor triads, R in root position and 1 and 2 inverted, and
+// Or5 and Hp5 add a fifth to Or1 and HyperCard's Harpsichord. A question mark
+// is a guess; JF and JL are the John speaking
 const HEARD = {
   1: "ding",
   Acc: "accordion",
   Cok: "blown Coke bottle",
   En: "JF: “En”",
-  Hp5: "harpsichord?",
+  Hp5: "harpsichord and a fifth",
   James: "JF: “James”",
   Kic: "kick drum",
   LSD2: "sax (when slowed)",
   Meet: "JF: “Meet”",
   Or1: "organ wave",
-  Or5: "organ wave",
+  Or5: "organ wave and a fifth",
   Saw: "sawtooth wave",
   Sil: "silence",
   Sna: "snare drum",

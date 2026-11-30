@@ -21,6 +21,9 @@ function load() {
 
 const songs = Vue.observable({ list: load() });
 
+// What HyperCard let a field or button hold, held to here for a script
+export const MAX_SCRIPT = 30000;
+
 // Another tab's save is taken in, keeping this tab's songs the same objects so
 // the one open in the editor stays open
 window.addEventListener("storage", e => {
@@ -82,4 +85,25 @@ export function update(song, change) {
 export function remove(song) {
   songs.list = songs.list.filter(s => s !== song);
   save();
+}
+
+// The song the editor last showed: one of yours by id, the stack's by name
+const LAST = "john-henry-last-song";
+
+export function remember(song) {
+  const last = owns(song) ? { id: song.id } : { name: song.name };
+  try {
+    localStorage.setItem(LAST, JSON.stringify(last));
+  } catch (e) {
+    return;
+  }
+}
+
+export function recall(stock) {
+  try {
+    const last = JSON.parse(localStorage.getItem(LAST)) || {};
+    return songs.list.find(s => s.id === last.id) || stock[last.name];
+  } catch (e) {
+    return undefined;
+  }
 }

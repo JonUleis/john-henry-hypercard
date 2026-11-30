@@ -13,10 +13,11 @@
     </p>
     <p>
       <b>Script Editor</b> shows the HyperTalk scripts Linnell wrote for each
-      song, in a copy of HyperCard's script editor, with some playback features.
-      Copy one of the John Henry songs to edit it, or press New to start from
-      scratch. Songs of yours stay in this browser and can be renamed or
-      deleted.
+      song, in a copy of HyperCard's script editor, with some playback features:
+      each note lights up as it sounds, and a scope draws the sound. Copy one of
+      the John Henry songs to edit it, or press New to start from scratch. Songs
+      of yours stay in this browser and can be renamed or deleted, and the song
+      menu imports and exports them as text files.
     </p>
     <p>
       <b>Samples</b> lets you hear the raw sounds Linnell built the songs from,

@@ -17,10 +17,12 @@
         ><span>{{ song.name }}</span></span
       >
       <button
+        ref="songs"
         class="popup"
         :style="at(178, 5)"
         aria-label="Songs"
         @pointerdown.prevent="openMenu($event, 'songs')"
+        @keydown.enter.space.down.prevent="openMenu($event, 'songs')"
       >
         <svg class="popup__triangle" viewBox="0 0 7 4" :style="at(5, 4)">
           <path :d="$options.chrome.triangle" />
@@ -52,6 +54,7 @@
           aria-label="Handlers"
           :disabled="!handlers.length"
           @pointerdown.prevent="openMenu($event, 'handlers')"
+          @keydown.enter.space.down.prevent="openMenu($event, 'handlers')"
         >
           <svg class="popup__triangle" viewBox="0 0 7 4" :style="at(5, 4)">
             <path :d="$options.chrome.triangle" />
@@ -86,6 +89,7 @@
             class="script__input"
             :value="script"
             name="script"
+            :maxlength="$options.maxScript"
             aria-label="Script"
             wrap="off"
             spellcheck="false"
@@ -101,23 +105,28 @@
     </div>
 
     <div class="script-window__extras">
-      <ol class="legend" aria-hidden="true">
-        <li
-          v-for="(name, pitch) in $options.pitches"
-          :key="name"
-          :class="[`p${pitch}`, { 'is-current': pitch === currentPitch }]"
-        >
-          {{ name }}
-        </li>
-      </ol>
-      <button class="mac-btn" @click="playing ? stop() : play()">
-        {{ playing ? "Stop" : "Play" }}
-      </button>
-      <button class="mac-btn" @click="$emit('copy', script)">Copy</button>
-      <button class="mac-btn" @click="$emit('fresh')">New</button>
-      <button v-if="editable" class="mac-btn" @click="$refs.confirm.open()">
-        Delete
-      </button>
+      <scope-screen class="script-window__scope" :player="player" />
+      <div class="script-window__controls">
+        <ol class="legend" aria-hidden="true">
+          <li
+            v-for="(name, pitch) in $options.pitches"
+            :key="name"
+            :class="[`p${pitch}`, { 'is-current': heard.includes(pitch) }]"
+          >
+            {{ name }}
+          </li>
+        </ol>
+        <div class="script-window__buttons">
+          <button class="mac-btn" @click="playing ? stop() : play()">
+            {{ playing ? "Stop" : "Play" }}
+          </button>
+          <button class="mac-btn" @click="$emit('copy', script)">Copy</button>
+          <button class="mac-btn" @click="$emit('fresh')">New</button>
+          <button v-if="editable" class="mac-btn" @click="$refs.confirm.open()">
+            Delete
+          </button>
+        </div>
+      </div>
     </div>
 
     <div class="script-window__bottom">
@@ -143,24 +152,30 @@
 import art from "../hypercard/art.json";
 import { PITCHES, annotate, format, parse } from "../hypercard/hypertalk";
 import { sounds } from "../hypercard/player";
+import { MAX_SCRIPT } from "../songs";
 import { at } from "../mac";
 import MacAlert from "./MacAlert.vue";
 import PopupMenu from "./PopupMenu.vue";
+import ScopeScreen from "./ScopeScreen.vue";
 import ScrollBar from "./ScrollBar.vue";
 import SizeBox from "./SizeBox.vue";
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
 const escape = text => text.replace(/[&<>]/g, c => ESCAPES[c]);
 const lineOf = (text, offset) => text.slice(0, offset).split("\n").length - 1;
+// Whether the song menu's button had the focus when a song chosen from the
+// keyboard replaced the window, for the new one's button to take it back
+let refocus = false;
 
 export default {
   name: "ScriptWindow",
-  components: { MacAlert, PopupMenu, ScrollBar, SizeBox },
+  components: { MacAlert, PopupMenu, ScopeScreen, ScrollBar, SizeBox },
   pitches: PITCHES,
+  maxScript: MAX_SCRIPT,
   // Where HyperCard opens it over this card, below the card's title bar, and
   // the least that keeps the strip of extras whole, in Mac pixels
   frame: { x: 21, y: 42, w: 472, h: 317 },
-  smallest: { w: 450, h: 150 },
+  smallest: { w: 450, h: 173 },
   chrome: art.chrome,
   props: {
     song: { type: Object, required: true },
@@ -236,9 +251,10 @@ export default {
       // The trailing space gives a final empty line the height the textarea gives it
       return html + escape(this.script.slice(at)) + " ";
     },
-    currentPitch() {
+    // The pitch classes sounding, more than one when the sound is a chord
+    heard() {
       const mark = this.marks.find(m => m.start === this.current);
-      return mark ? mark.pitch : null;
+      return mark ? mark.heard : [];
     }
   },
   created() {
@@ -259,6 +275,8 @@ export default {
     );
     // HyperCard opens a script with the insertion point at its start
     this.$nextTick(() => this.$refs.input.setSelectionRange(0, 0));
+    if (refocus) this.$refs.songs.focus();
+    refocus = false;
   },
   beforeDestroy() {
     this.halt();
@@ -463,7 +481,10 @@ export default {
     openMenu(e, menu) {
       // A touch holds on to the button it pressed; letting go lets a drag
       // reach the items, as a mouse does
-      if (e.target.hasPointerCapture(e.pointerId)) {
+      if (
+        e.pointerId !== undefined &&
+        e.target.hasPointerCapture(e.pointerId)
+      ) {
         e.target.releasePointerCapture(e.pointerId);
       }
       const caret = this.$refs.input.selectionStart;
@@ -475,7 +496,9 @@ export default {
     },
     choose(song) {
       this.menu = null;
-      if (song !== this.song) this.$emit("choose", song);
+      if (song === this.song) return;
+      refocus = document.activeElement === this.$refs.songs;
+      this.$emit("choose", song);
     },
     jump(handler) {
       this.halt();
@@ -605,8 +628,28 @@ $pitches: (
     display: flex;
     flex: none;
     gap: 0.8em;
-    height: 3.3em;
+    height: 5.6em;
     padding: 0 0.8em;
+  }
+
+  // In a box like the header's fields, 120 by 38 inside
+  &__scope {
+    border: 0.1em solid;
+    flex: none;
+    height: 4em;
+    width: 12.2em;
+  }
+
+  &__controls {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.5em;
+  }
+
+  &__buttons {
+    display: flex;
+    gap: 0.8em;
   }
 
   &__bottom {
@@ -793,7 +836,6 @@ $pitches: (
 
 .legend {
   display: flex;
-  flex: 1;
   font-family: "Monaco 9";
   font-size: 0.9em;
   gap: calc(0.2em / 0.9);
