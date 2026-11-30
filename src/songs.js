@@ -90,7 +90,9 @@ export function remove(song) {
 // The song the editor last showed: one of yours by id, the stack's by name
 const LAST = "john-henry-last-song";
 
+// Someone's shared song is left out, as it may share a name with the stack's
 export function remember(song) {
+  if (song.shared && !owns(song)) return;
   const last = owns(song) ? { id: song.id } : { name: song.name };
   try {
     localStorage.setItem(LAST, JSON.stringify(last));

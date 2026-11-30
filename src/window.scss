@@ -20,6 +20,25 @@ $icon-inset: 0.4em;
   position: absolute;
 }
 
+// A text field in Geneva 9 in a one-pixel box; System 7 inverts selected text
+@mixin text-field {
+  @include geneva-9;
+  background: #fff;
+  border: calc(0.1em / 0.9) solid;
+  border-radius: 0;
+  color: inherit;
+  margin: 0;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+  width: 100%;
+
+  &::selection {
+    background: #000;
+    color: #fff;
+  }
+}
+
 // A button that draws only what its rules give it
 %bare-button {
   background: none;

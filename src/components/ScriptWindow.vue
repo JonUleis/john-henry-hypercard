@@ -13,9 +13,15 @@
           @change="$event.target.value = song.name"
         />
       </span>
-      <span v-else class="head__label head__name" :style="at(48, 7)"
-        ><span>{{ song.name }}</span></span
+      <button
+        v-else
+        class="head__label head__name"
+        :style="at(48, 7)"
+        tabindex="-1"
+        @pointerdown.prevent="openMenu($event, 'songs')"
       >
+        <span>{{ song.name }}</span>
+      </button>
       <button
         ref="songs"
         class="popup"
@@ -122,6 +128,9 @@
           </button>
           <button class="mac-btn" @click="$emit('copy', script)">Copy</button>
           <button class="mac-btn" @click="$emit('fresh')">New</button>
+          <button class="mac-btn" @click="$refs.share.open(link())">
+            Share
+          </button>
           <button v-if="editable" class="mac-btn" @click="$refs.confirm.open()">
             Delete
           </button>
@@ -139,6 +148,7 @@
       :message="error ? error.message : ''"
       @close="dismiss"
     />
+    <share-dialog ref="share" :name="song.name" @save="download(song)" />
     <mac-alert
       ref="confirm"
       :message="`Delete “${song.name}”? This can't be undone.`"
@@ -158,6 +168,8 @@ import MacAlert from "./MacAlert.vue";
 import PopupMenu from "./PopupMenu.vue";
 import ScopeScreen from "./ScopeScreen.vue";
 import ScrollBar from "./ScrollBar.vue";
+import ShareDialog from "./ShareDialog.vue";
+import { download, share, slug } from "../share";
 import SizeBox from "./SizeBox.vue";
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
@@ -169,13 +181,20 @@ let refocus = false;
 
 export default {
   name: "ScriptWindow",
-  components: { MacAlert, PopupMenu, ScopeScreen, ScrollBar, SizeBox },
+  components: {
+    MacAlert,
+    PopupMenu,
+    ScopeScreen,
+    ScrollBar,
+    ShareDialog,
+    SizeBox
+  },
   pitches: PITCHES,
   maxScript: MAX_SCRIPT,
   // Where HyperCard opens it over this card, below the card's title bar, and
   // the least that keeps the strip of extras whole, in Mac pixels
   frame: { x: 21, y: 42, w: 472, h: 317 },
-  smallest: { w: 450, h: 173 },
+  smallest: { w: 470, h: 173 },
   chrome: art.chrome,
   props: {
     song: { type: Object, required: true },
@@ -494,6 +513,18 @@ export default {
       );
       this.menu = menu;
     },
+    download,
+    // Yours is stored for its link; someone's shared song keeps its own, and
+    // the stack's are linked by name
+    async link() {
+      const { song } = this;
+      const path = this.editable
+        ? await share(song)
+        : song.shared
+        ? song.shared.id
+        : slug(song.name);
+      return `${location.origin}/${path}`;
+    },
     choose(song) {
       this.menu = null;
       if (song === this.song) return;
@@ -672,6 +703,11 @@ $pitches: (
   }
 }
 
+// The stack's songs are read only, so their name opens the song menu
+.head__name {
+  @extend %bare-button;
+}
+
 // A long name stops short of the song menu; the title bar shows it whole
 .head__name span {
   max-width: calc(12.8em / 0.9);
@@ -687,24 +723,9 @@ $pitches: (
   width: 12.8em;
 
   input {
-    @include geneva-9;
-    background: #fff;
-    border: calc(0.1em / 0.9) solid;
-    border-radius: 0;
-    color: inherit;
+    @include text-field;
     height: 100%;
-    margin: 0;
-    outline: none;
     padding: 0 calc(0.2em / 0.9);
-    -webkit-user-select: text;
-    user-select: text;
-    width: 100%;
-
-    // System 7 inverts selected text
-    &::selection {
-      background: #000;
-      color: #fff;
-    }
   }
 }
 

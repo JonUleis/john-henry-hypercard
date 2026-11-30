@@ -228,6 +228,7 @@ import songs, {
   taken,
   update
 } from "./songs";
+import { SHARED, open as openShared, slug, unshare } from "./share";
 
 const stock = {};
 stack.songs.forEach(song => (stock[song.name] = song));
@@ -256,9 +257,8 @@ const ALBUM = [
   "The End of the Tour"
 ].map(name => stock[name]);
 
-// The song menu's commands, after its songs
+// The song menu's command, after its songs
 const IMPORT = "import";
-const EXPORT = "export";
 
 // The card's painted introduction, line by line: bold runs, and two words the
 // painting nudges a pixel off Times 12's spacing
@@ -335,12 +335,13 @@ export default {
     },
     editorTitle() {
       const { id, name } = this.song;
-      return owns(this.song)
-        ? `Script of "${name}"`
-        : `Script of card button id ${id} = "${name}"`;
+      return stock[name] === this.song
+        ? `Script of card button id ${id} = "${name}"`
+        : `Script of "${name}"`;
     },
-    // The editor's song menu: the album by track number, then yours, then
-    // commands, as classic pop-ups ended in an "Other…"
+    // The editor's song menu: the album by track number, then yours, then a
+    // shared song while it's open, then Import…, as classic pop-ups ended in
+    // an "Other…"
     library() {
       const album = ALBUM.map((song, i) => ({
         label: `${i + 1}. ${song.name}`,
@@ -350,9 +351,12 @@ export default {
         label: song.name,
         value: song
       }));
+      const visiting =
+        this.song && this.song.shared && !owns(this.song)
+          ? [{ label: this.song.name, value: this.song }]
+          : [];
       const commands = [{ label: "Import…", value: IMPORT }];
-      if (owns(this.song)) commands.push({ label: "Export…", value: EXPORT });
-      return [album, mine, commands]
+      return [album, mine, visiting, commands]
         .filter(group => group.length)
         .flatMap((group, i) => (i ? [null, ...group] : group));
     },
@@ -387,6 +391,7 @@ export default {
       };
     };
     watchRatio();
+    this.openLink();
   },
   beforeDestroy() {
     this.ratio.onchange = null;
@@ -441,7 +446,6 @@ export default {
     },
     pick(value) {
       if (value === IMPORT) this.$refs.file.click();
-      else if (value === EXPORT) this.exportSong();
       else this.show(value);
     },
     // Any text file is a script; its name, less the extension, is the song's
@@ -466,15 +470,28 @@ export default {
       const name = file.name.replace(/\.[^.]*$/, "").trim() || "untitled";
       this.openSong(add(name, script));
     },
-    exportSong() {
-      const { name, script } = this.song;
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(
-        new Blob([script], { type: "text/plain" })
-      );
-      link.download = `${name.replace(/[/\\:*?"<>|]/g, "-")}.txt`;
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(link.href));
+    // A link to one of the stack's songs, or to a shared one, opens it in
+    // the editor; one you shared opens as yours
+    async openLink() {
+      let path;
+      try {
+        path = decodeURIComponent(location.pathname)
+          .split("/")
+          .filter(Boolean)
+          .pop();
+      } catch (e) {
+        return;
+      }
+      const original = Object.values(stock).find(s => slug(s.name) === path);
+      if (original) return this.openSong(original);
+      if (!SHARED.test(path)) return;
+      const yours = this.mine.list.find(s => s.shared && s.shared.id === path);
+      try {
+        this.openSong(yours || (await openShared(path)));
+      } catch (e) {
+        this.error = "That shared song couldn't be opened.";
+        this.$refs.alert.open();
+      }
     },
     openSong(song) {
       this.show(song);
@@ -492,6 +509,7 @@ export default {
       if (name && !taken(name, this.song)) update(this.song, { name });
     },
     discard() {
+      unshare(this.song);
       remove(this.song);
       this.song = null;
       this.close("editor");

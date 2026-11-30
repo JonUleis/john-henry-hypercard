@@ -38,10 +38,12 @@ export default class Player {
   }
 
   async connect() {
-    const response = await fetch("sounds.bin");
+    const response = await fetch(`${process.env.BASE_URL}sounds.bin`);
     if (!response.ok) throw new Error(`sounds.bin: ${response.status}`);
     const bytes = await response.arrayBuffer();
-    await this.ctx.audioWorklet.addModule("sound-manager.js");
+    await this.ctx.audioWorklet.addModule(
+      `${process.env.BASE_URL}sound-manager.js`
+    );
     this.node = new AudioWorkletNode(this.ctx, "sound-manager");
     const gain = new GainNode(this.ctx, { gain: VOLUME });
     this.node.connect(gain).connect(this.ctx.destination);

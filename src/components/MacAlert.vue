@@ -6,7 +6,9 @@
     @close="closed"
   >
     <p id="alert-message">{{ message }}</p>
+    <slot />
     <form method="dialog">
+      <slot name="buttons" />
       <button
         v-if="confirm"
         class="mac-btn mac-btn--default"

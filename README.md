@@ -4,15 +4,15 @@ Web recreation of the They Might Be Giants _John Henry_ HyperCard stack, origina
 
 Developed October 25-26, 2019 by [Jon Uleis](https://jonuleis.com).
 
-Until 2026, each song played back a recording taken of the original stack with Mini vMac. Now clicking a song plays it, as the stack did: the stack's own `play` commands and `snd` samples go through a recreation of HyperCard's sound playback. Script Editor on the desktop opens any song's HyperTalk script in a window like HyperCard 2.4.1's; press Play and each note lights up as you hear it, while a scope draws the sound. Samples lists every sound in the stack, in a Finder list view, and plays each at its own pitch; Instructions explains the `play` command, and Read Me says which parts are new. The originals read only: Copy or New makes a song of your own, kept in this browser and listed in the editor's song menu, which also imports and exports songs as text files.
+Until 2026, each song played back a recording taken of the original stack with Mini vMac. Now clicking a song plays it, as the stack did: the stack's own `play` commands and `snd` samples go through a recreation of HyperCard's sound playback. Script Editor on the desktop opens any song's HyperTalk script in a window like HyperCard 2.4.1's; press Play and each note lights up as you hear it, while a scope draws the sound. Samples lists every sound in the stack, in a Finder list view, and plays each at its own pitch; Instructions explains the `play` command, and Read Me says which parts are new. The originals read only: Copy or New makes a song of your own, kept in this browser and listed in the editor's song menu, which also imports songs from text files. Share gives any song a link that opens it in the editor, and saves it as a text file.
 
 ## Links
 
 **Check it out**
-🎸 https://jonuleis.com/jh/
+🎸 https://tmbg.app/
 
 **Original HyperCard stack** (thanks [Mike Buffington](http://mikebuffington.net/))
-🎵 https://jonuleis.com/jh/hc.zip
+🎵 https://tmbg.app/hc.zip
 
 **2004 Flash port by Bryce Hurst**
 🎹 http://tmbg.bryceland.com/JHstack.php
@@ -55,5 +55,6 @@ All of it follows HyperCard's and the System's own 68000 code and Apple's hardwa
 - vue-cli project setup: `yarn`
 - Compiles and hot-reloads for development: `yarn serve`
 - Compiles and minifies for production: `yarn build`
+- Shared songs: `worker/` is a Cloudflare Worker that serves the build and keeps shared songs in a D1 database. Run `npx wrangler dev` in `worker/` beside `yarn serve`, which passes `/api` to it.
 
 I ❤️ TMBG. (Please play some John Henry shows!)
