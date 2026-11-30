@@ -4,7 +4,23 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
-    <link rel="icon" href="favicon.ico">
+    <script>
+      // Google Analytics, counting the live site only
+      if (location.hostname === "johnhenry.tmbg.app") {
+        const id = "G-24V2RHKGY7";
+        const tag = document.createElement("script");
+        tag.async = true;
+        tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+        document.head.appendChild(tag);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          dataLayer.push(arguments);
+        };
+        gtag("js", new Date());
+        gtag("config", id);
+      }
+    </script>
+    <link rel="icon" href="<%= BASE_URL %>favicon.ico">
     <title>John_Henry_Sampler.stk</title>
     <meta name="description" content="They Might Be Giants has just completed a new album, John Henry, which will be in the stores this August, but you don't have to wait until then to experience the twenty new songs (interpretive snippets in extremely crappy lo-fidelity) presented here for your listening enjoyment!" />
     <meta property="og:title" content="TMBG John Henry HyperCard Sampler" />
