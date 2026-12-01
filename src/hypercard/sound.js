@@ -1,16 +1,18 @@
 // HyperCard's sound driver: the Sound Manager commands it sends for `play`,
-// in the form public/sound-manager.js runs them (see tools/FINDINGS.md).
+// in the form public/sound-manager.js runs them.
 
-// The Mac's fixed sound output rate (15.6672 MHz over 704), which the Sound
-// Manager's synthesizers assume on every model.
+// The Mac's sound output rate, the Plus's 15.6672 MHz over 704; the Sound
+// Manager computes pitch against it on the color Macs too
 export const MAC_RATE = 22254.545454;
 // The same rate as the Sound Manager holds it, in 16.16 fixed point
 const MAC_RATE_FIXED = 0x56ee8ba3;
 const ONE = 65536;
-const MIN_HALF_MS = 47;
+// How long a note can be, in half-milliseconds, as HyperCard pins it
+export const MIN_HALF_MS = 47;
+export const MAX_HALF_MS = 32767;
 
 // HyperCard treats a sound as looped only when its loop is over 16 samples
-export const isLooped = sound => sound.loopEnd - sound.loopStart > 16;
+const isLooped = sound => sound.loopEnd - sound.loopStart > 16;
 
 // The stack's own sounds come before HyperCard's, as `play` searches them
 export function indexSounds(list) {
@@ -54,20 +56,26 @@ function loopedNote(sound, notes, i) {
   const previous = i ? notes[i - 1].midi : -1;
   const following = notes[i + 1];
   const slur = previous > 0 && previous !== midi;
-  if (following && following.midi !== midi) {
-    return [{ op: slur ? "rate" : "freq", midi }, { op: "wait", halfMs }];
-  }
+  const phrased = following && following.midi !== midi;
+  // Rounded: truncating puts A Self Called Nowhere 40 ms behind its Mini vMac
+  // recording, against 10 ms
   const fixed = n => Math.round(n * ONE) / ONE;
-  const hold = Math.max(
-    MIN_HALF_MS,
-    Math.round(halfMs * fixed(sound.loopEnd / sound.length))
-  );
+  const hold = phrased
+    ? halfMs
+    : Math.max(
+        MIN_HALF_MS,
+        Math.round(halfMs * fixed(sound.loopEnd / sound.length))
+      );
+  const commands = slur
+    ? [
+        { op: "rate", midi },
+        { op: "wait", halfMs: hold }
+      ]
+    : [{ op: "note", midi, halfMs: hold }];
+  if (phrased) return commands;
   const tail = Math.round(
     halfMs * fixed((sound.length - sound.loopEnd) / sound.length)
   );
-  const commands = slur
-    ? [{ op: "rate", midi }, { op: "wait", halfMs: hold }]
-    : [{ op: "note", midi, halfMs: hold }];
   if (tail > 1) commands.push({ op: "rest", halfMs: tail });
   return commands;
 }
@@ -95,8 +103,6 @@ function worklet(sound, c) {
   switch (c.op) {
     case "note":
       return { op: c.op, ...voice(sound, c.midi), frames: toFrames(c.halfMs) };
-    case "freq":
-      return { op: c.op, ...voice(sound, c.midi) };
     case "buffer": {
       const v = { ...voice(sound, 60), looped: false };
       return { op: c.op, ...v, frames: Math.ceil((v.length * ONE) / v.step) };

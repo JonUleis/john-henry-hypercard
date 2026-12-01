@@ -1,4 +1,4 @@
-import Vue from "vue";
+import { reactive } from "vue";
 
 // Songs of your own, kept in this browser. A browser that refuses storage
 // just doesn't keep them.
@@ -14,12 +14,12 @@ function load() {
   try {
     const list = JSON.parse(localStorage.getItem(KEY));
     return Array.isArray(list) ? list.filter(isSong) : [];
-  } catch (e) {
+  } catch {
     return [];
   }
 }
 
-const songs = Vue.observable({ list: load() });
+const songs = reactive({ list: load() });
 
 // What HyperCard let a field or button hold, held to here for a script
 export const MAX_SCRIPT = 30000;
@@ -38,7 +38,7 @@ let persisted = false;
 function save() {
   try {
     localStorage.setItem(KEY, JSON.stringify(songs.list));
-  } catch (e) {
+  } catch {
     return;
   }
   // Asks Safari not to clear it after a week away
@@ -87,25 +87,24 @@ export function remove(song) {
   save();
 }
 
-// The song the editor last showed: one of yours by id, the stack's by name
+// The song of yours the editor last showed, for the next visit to open on;
+// any other song leaves that to the stack's default
 const LAST = "john-henry-last-song";
 
-// Someone's shared song is left out, as it may share a name with the stack's
 export function remember(song) {
-  if (song.shared && !owns(song)) return;
-  const last = owns(song) ? { id: song.id } : { name: song.name };
   try {
-    localStorage.setItem(LAST, JSON.stringify(last));
-  } catch (e) {
+    if (owns(song)) localStorage.setItem(LAST, JSON.stringify({ id: song.id }));
+    else localStorage.removeItem(LAST);
+  } catch {
     return;
   }
 }
 
-export function recall(stock) {
+export function recall() {
   try {
-    const last = JSON.parse(localStorage.getItem(LAST)) || {};
-    return songs.list.find(s => s.id === last.id) || stock[last.name];
-  } catch (e) {
+    const { id } = JSON.parse(localStorage.getItem(LAST)) || {};
+    return songs.list.find(s => s.id === id);
+  } catch {
     return undefined;
   }
 }

@@ -10,6 +10,7 @@
       class="scrollbar__arrow"
       :aria-label="`Scroll ${ends[0]}`"
       @pointerdown.prevent="hold($event, -1)"
+      @keydown.enter.space.prevent="nudge(-1)"
     >
       <svg viewBox="0 0 14 14">
         <path class="arrow__inside" :d="$options.chrome[ends[0]].interior" />
@@ -30,6 +31,7 @@
       class="scrollbar__arrow"
       :aria-label="`Scroll ${ends[1]}`"
       @pointerdown.prevent="hold($event, 1)"
+      @keydown.enter.space.prevent="nudge(1)"
     >
       <svg viewBox="0 0 14 14">
         <path class="arrow__inside" :d="$options.chrome[ends[1]].interior" />
@@ -65,6 +67,7 @@ const AXES = {
 // pixels at a time; it tells its window when a hand takes over, as `grab`.
 export default {
   name: "ScrollBar",
+  emits: ["grab"],
   chrome: art.chrome,
   inject: { macWindow: { default: null } },
   props: {
@@ -107,7 +110,7 @@ export default {
   created() {
     this.carried = 0;
   },
-  beforeDestroy() {
+  beforeUnmount() {
     if (this.target) {
       this.target.removeEventListener("scroll", this.measure);
       this.target.removeEventListener("wheel", this.wheel);
@@ -116,6 +119,14 @@ export default {
     this.release();
   },
   methods: {
+    scrollTo(position) {
+      // `target` is the element this bar scrolls, not reactive data
+      // eslint-disable-next-line vue/no-mutating-props
+      this.target[AXES[this.axis].offset] = position;
+    },
+    scrollBy(distance) {
+      this.scrollTo(this.target[AXES[this.axis].offset] + distance);
+    },
     measure() {
       const s = this.target;
       const { offset, size, client } = AXES[this.axis];
@@ -123,16 +134,16 @@ export default {
       this.active = range > 0;
       this.at = range > 0 ? s[offset] / range : 0;
     },
-    hold(e, direction) {
+    nudge(direction) {
       this.$emit("grab");
-      const { offset } = AXES[this.axis];
-      const step = () => {
-        this.target[offset] += direction * this.step;
-      };
-      step();
+      this.scrollBy(direction * this.step);
+    },
+    // A held key repeats on its own; a held press needs a timer
+    hold(e, direction) {
+      this.nudge(direction);
       this.release();
       this.repeat = setTimeout(() => {
-        this.repeat = setInterval(step, 50);
+        this.repeat = setInterval(() => this.nudge(direction), 50);
       }, 300);
       track(e, { end: this.release });
     },
@@ -145,13 +156,13 @@ export default {
       if (e.ctrlKey || !delta || !this.active) return;
       e.preventDefault();
       this.$emit("grab");
-      const { offset, client } = AXES[this.axis];
+      const { client } = AXES[this.axis];
       const scale = [1, this.step, this.target[client]][e.deltaMode];
       // A turn back starts over, rather than first paying off the way out
       const held = Math.sign(this.carried) === Math.sign(delta);
       const total = (held ? this.carried : 0) + delta * scale;
       const whole = Math.trunc(total / this.step);
-      this.target[offset] += whole * this.step;
+      this.scrollBy(whole * this.step);
       this.carried = total - whole * this.step;
     },
     release() {
@@ -162,9 +173,9 @@ export default {
       // A press on the thumb drags it instead
       if (e.target !== this.$refs.track) return;
       this.$emit("grab");
-      const { offset, client } = AXES[this.axis];
+      const { client } = AXES[this.axis];
       const forward = this.along(e).at > this.at ? 1 : -1;
-      this.target[offset] += forward * (this.target[client] - this.step);
+      this.scrollBy(forward * (this.target[client] - this.step));
     },
     // The stage turns 90° on phones held upright, so a track may run across
     // the screen, and a vertical one then runs right to left
@@ -187,7 +198,7 @@ export default {
         move: m => {
           const moved = (this.along(m).at - start.at) * start.length;
           const span = Math.max(1, start.length - length);
-          s[offset] = from + (moved / span) * (s[size] - s[client]);
+          this.scrollTo(from + (moved / span) * (s[size] - s[client]));
         }
       });
     }
@@ -196,7 +207,7 @@ export default {
 </script>
 
 <style lang="scss">
-@import "../window";
+@use "../window" as *;
 
 // System 7's 25% gray, lined up with the window's content as QuickDraw lines
 // up a pattern

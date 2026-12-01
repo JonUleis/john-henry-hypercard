@@ -1,11 +1,6 @@
 <template>
-  <dialog
-    ref="dialog"
-    class="alert"
-    aria-labelledby="alert-message"
-    @close="closed"
-  >
-    <p id="alert-message">{{ message }}</p>
+  <dialog ref="dialog" class="alert" :aria-labelledby="id" @close="closed">
+    <p :id="id">{{ message }}</p>
     <slot />
     <form method="dialog">
       <slot name="buttons" />
@@ -30,17 +25,23 @@
 </template>
 
 <script>
+import { useId } from "vue";
 import snap from "../snap";
 
 export default {
   name: "MacAlert",
+  emits: ["close"],
   props: {
     message: { type: String, required: true },
     // An action that can't be undone, named on its button beside Cancel,
     // which stays the default so Return can't do it by mistake
     confirm: { type: String, default: "" }
   },
-  beforeDestroy() {
+  // Several alerts can be in the page at once, each labeled by its own message
+  setup() {
+    return { id: useId() };
+  },
+  beforeUnmount() {
     window.removeEventListener("resize", this.snap);
   },
   methods: {
@@ -64,19 +65,19 @@ export default {
 </script>
 
 <style lang="scss">
+@use "sass:string";
+@use "../window" as *;
+
 .mac-btn {
-  background: none;
+  @extend %bare-button;
   border: 0.1em solid;
-  color: inherit;
-  font: inherit;
-  margin: 0;
   border-radius: 0.6em;
   flex: none;
   font-size: 1.2em;
-  height: calc(2em / 1.2);
+  height: string.unquote("calc(2em / 1.2)");
   line-height: 1;
-  min-width: calc(5.8em / 1.2);
-  padding: 0 calc(0.8em / 1.2);
+  min-width: string.unquote("calc(5.8em / 1.2)");
+  padding: 0 string.unquote("calc(0.8em / 1.2)");
 
   &:active:not(:disabled) {
     background: #000;
@@ -90,7 +91,9 @@ export default {
 
   // Its heavy outline already says Return presses it
   &--default {
-    box-shadow: 0 0 0 0.2em #fff, 0 0 0 0.5em #000;
+    box-shadow:
+      0 0 0 0.2em #fff,
+      0 0 0 0.5em #000;
     outline: none;
   }
 }
@@ -98,7 +101,10 @@ export default {
 .alert {
   background: #fff;
   border: 0.1em solid;
-  box-shadow: inset 0 0 0 0.2em #fff, inset 0 0 0 0.3em #000, 0.1em 0.1em #000;
+  box-shadow:
+    inset 0 0 0 0.2em #fff,
+    inset 0 0 0 0.3em #000,
+    0.1em 0.1em #000;
   color: #000;
   outline: none;
   padding: 1.5em 1.9em 1.9em;
@@ -129,9 +135,8 @@ export default {
   }
 
   p {
-    font-size: 1.2em;
-    line-height: 1.25;
-    margin: 0 0 calc(1.4em / 1.2);
+    @include chicago-12;
+    margin: 0 0 string.unquote("calc(1.4em / 1.2)");
     text-align: left;
     white-space: pre-line;
   }

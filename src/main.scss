@@ -1,5 +1,7 @@
-@import "~normalize.css";
-@import "window";
+@use "sass:math";
+@use "sass:string";
+@use "normalize.css/normalize";
+@use "window" as *;
 
 // Room the page keeps around the card: its shadow, the desktop's icons, a
 // margin at either side, and the footer below
@@ -7,10 +9,10 @@ $shadow: 0.1em;
 $icons: $icon-width + $icon-inset;
 $margin: 22px;
 $footer: 41px;
-$wide: ($card-width + $shadow + $icons) / 1em;
-$tall: ($card-height + $shadow) / 1em;
+$wide: math.div($card-width + $shadow + $icons, 1em);
+$tall: math.div($card-height + $shadow, 1em);
 
-// Bitmap fonts rebuilt from the System and the card painting (tools/build_art.py):
+// Bitmap fonts rebuilt from the System and the card painting:
 // at font-size <points> they draw one Mac pixel per CSS pixel
 @font-face {
   font-family: "Chicago 12";
@@ -73,6 +75,7 @@ body {
 
 html,
 body,
+#root,
 #app {
   height: 100%;
 }
@@ -88,7 +91,7 @@ body,
   font-family: "Chicago 12";
   // As large as fits beside the desktop's icons and above the footer, shadow
   // included, from 1x up; src/fit.js rounds it to a size that draws crisp
-  font-size: unquote(
+  font-size: string.unquote(
     "max(10px, min((100vw - #{$margin}) / #{$wide}, (100vh - #{$footer}) / #{$tall}))"
   );
   min-height: 434px;
@@ -130,7 +133,7 @@ body,
   // Room for the card's shadow, which the footer would otherwise draw over,
   // and off center when it must be to clear the icons
   margin: 0
-    unquote(
+    string.unquote(
       "max(0px, #{$card-width + $shadow + 2 * $icons} + #{$margin} - 100%)"
     )
     $shadow 0;
@@ -146,8 +149,8 @@ body,
     // below it; the margins make room for both, so the footer follows them
     @media (max-aspect-ratio: 1/1) {
       font-size: 2.3vw;
-      margin: ($card-width - $card-height) / 2 0
-        (($card-width - $card-height) / 2 + $shadow + $icons);
+      margin: math.div($card-width - $card-height, 2) 0
+        (math.div($card-width - $card-height, 2) + $shadow + $icons);
       transform: rotate(90deg);
     }
 
@@ -166,14 +169,13 @@ body,
   text-align: center;
 
   &__title {
+    @include chicago-12;
     background: #fff;
-    font-size: 1.2em;
-    left: calc(16.8em / 1.2);
-    line-height: 1.25;
-    padding: 0 calc(0.6em / 1.2);
+    left: string.unquote("calc(16.8em / 1.2)");
+    padding: 0 string.unquote("calc(0.6em / 1.2)");
     position: absolute;
-    top: calc(0.1em / 1.2);
-    width: calc(17.5em / 1.2);
+    top: string.unquote("calc(0.1em / 1.2)");
+    width: string.unquote("calc(17.5em / 1.2)");
   }
 }
 
@@ -211,11 +213,11 @@ body,
 
 .intro {
   font: 1.2em/1 "Times 12";
-  left: calc(2em / 1.2);
+  left: string.unquote("calc(2em / 1.2)");
   margin: 0;
   position: absolute;
   text-align: left;
-  top: calc(5.7em / 1.2);
+  top: string.unquote("calc(5.7em / 1.2)");
 
   > span {
     display: block;
@@ -227,19 +229,19 @@ body,
   }
 
   .pull {
-    margin-left: calc(-1em / 12);
+    margin-left: string.unquote("calc(-1em / 12)");
   }
 
   // Retyped after the line above was painted, erasing the tail of its "y"
   .push {
     background: #fff;
-    margin-left: calc(1em / 12);
-    padding-top: calc(2em / 12);
+    margin-left: string.unquote("calc(1em / 12)");
+    padding-top: string.unquote("calc(2em / 12)");
   }
 
   .drop {
     position: relative;
-    top: calc(1em / 12);
+    top: string.unquote("calc(1em / 12)");
   }
 }
 
@@ -299,11 +301,10 @@ body,
     }
 
     span {
-      font-size: 1.2em;
-      left: calc(1.7em / 1.2);
-      line-height: 1.25;
+      @include chicago-12;
+      left: string.unquote("calc(1.7em / 1.2)");
       position: absolute;
-      top: calc(0.1em / 1.2);
+      top: string.unquote("calc(0.1em / 1.2)");
     }
 
     &:active {
@@ -336,11 +337,11 @@ body,
       bottom: -0.2em;
       content: "";
       display: block;
-      height: calc(100% + 0.1em);
+      height: string.unquote("calc(100% + 0.1em)");
       pointer-events: none;
       position: absolute;
       right: -0.2em;
-      width: calc(100% + 0.1em);
+      width: string.unquote("calc(100% + 0.1em)");
     }
 
     &:active,
@@ -364,15 +365,15 @@ body,
 // The About field: Geneva 9 with QuickDraw's extend style, one pixel wider per letter
 .field {
   @include geneva-9;
-  letter-spacing: calc(1em / 9);
+  letter-spacing: string.unquote("calc(1em / 9)");
   margin: 0;
   position: absolute;
   text-align: left;
-  top: calc(0.4em / 0.9);
+  top: string.unquote("calc(0.4em / 0.9)");
 
   span {
     display: block;
-    height: calc(12em / 9);
+    height: string.unquote("calc(12em / 9)");
     white-space: pre;
   }
 }
@@ -385,7 +386,7 @@ body,
   // Past the bottom of the screen the Finder starts another column, to the
   // left
   flex-flow: column wrap-reverse;
-  max-height: calc(100% - #{$footer} - #{2 * $icon-inset});
+  max-height: string.unquote("calc(100% - #{$footer} - #{2 * $icon-inset})");
   position: absolute;
   right: $icon-inset;
   row-gap: 0.8em;
@@ -395,7 +396,7 @@ body,
   // card on the stage, past its shadow
   &--stage {
     flex-flow: column wrap;
-    left: calc(100% + #{$icon-inset + $shadow});
+    left: string.unquote("calc(100% + #{$icon-inset + $shadow})");
     max-height: 100%;
     right: auto;
     top: 0;

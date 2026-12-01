@@ -2,7 +2,7 @@
   <div
     class="mac-window"
     :class="{ 'is-inactive': !active }"
-    :style="box(rect)"
+    :style="sized(rect)"
     @pointerdown.capture="$emit('front')"
   >
     <div class="mac-window__title" @pointerdown="drag">
@@ -39,7 +39,7 @@
 
 <script>
 import art from "../hypercard/art.json";
-import { at, clamp, unit } from "../mac";
+import { box, clamp, unit } from "../mac";
 import track from "../track";
 
 const same = (a, b) => ["x", "y", "w", "h"].every(k => a[k] === b[k]);
@@ -49,6 +49,7 @@ const same = (a, b) => ["x", "y", "w", "h"].every(k => a[k] === b[k]);
 // window follows the outline once the button lifts.
 export default {
   name: "MacWindow",
+  emits: ["front", "close", "update:rect"],
   chrome: art.chrome,
   props: {
     title: { type: String, default: "" },
@@ -74,7 +75,12 @@ export default {
     // The outline sits on the window's border, which offsets its children
     ghostBox() {
       const { x, y, w, h } = this.ghost;
-      return this.box({ x: x - this.rect.x - 1, y: y - this.rect.y - 1, w, h });
+      return this.sized({
+        x: x - this.rect.x - 1,
+        y: y - this.rect.y - 1,
+        w,
+        h
+      });
     }
   },
   mounted() {
@@ -84,12 +90,12 @@ export default {
       this.resized.observe(el)
     );
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.resized.disconnect();
   },
   methods: {
-    box({ x, y, w, h }) {
-      return { ...at(x, y), width: `${w / 10}em`, height: `${h / 10}em` };
+    sized({ x, y, w, h }) {
+      return box({ x, y, width: w, height: h });
     },
     // Maps the screen onto the stage, which turns 90° on phones held upright
     toStage() {
@@ -192,7 +198,8 @@ export default {
 </script>
 
 <style lang="scss">
-@import "../window";
+@use "sass:string";
+@use "../window" as *;
 
 .mac-window {
   background: #fff;
@@ -214,13 +221,12 @@ export default {
   }
 
   &__name {
+    @include chicago-12;
     background: #fff;
-    font-size: 1.2em;
-    line-height: 1.25;
-    margin-top: calc(0.1em / 1.2);
+    margin-top: string.unquote("calc(0.1em / 1.2)");
     min-width: 0;
     overflow: hidden;
-    padding: 0 calc(0.6em / 1.2);
+    padding: 0 string.unquote("calc(0.6em / 1.2)");
     position: relative;
     text-overflow: ellipsis;
   }

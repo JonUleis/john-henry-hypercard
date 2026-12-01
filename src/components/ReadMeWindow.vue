@@ -17,8 +17,9 @@
       each note lights up as it sounds, and a scope draws the sound. Copy one of
       the John Henry songs to edit it, or press New to start from scratch. Songs
       of yours stay in this browser and can be renamed or deleted, and the song
-      menu imports them from text files. Share gives any song a link that opens
-      it here, or saves it as a text file.
+      menu imports them from text files. Share gives a song of yours a link that
+      opens it here, passes on the link of one shared with you, or saves it as a
+      text file.
     </p>
     <p>
       <b>Samples</b> lets you hear the raw sounds Linnell built the songs from,

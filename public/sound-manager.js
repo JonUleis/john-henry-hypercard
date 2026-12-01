@@ -1,18 +1,17 @@
-/* global sampleRate, currentTime */
 // A sound channel as System 6's Sound Manager ran it on a color Macintosh with
-// the Apple Sound Chip, fed the commands HyperCard sends (see
-// tools/FINDINGS.md). The sampled-sound synthesizer steps through 8-bit
-// samples at 22,254.5 Hz with a 16.16 fixed-point phase, interpolating
-// linearly from the previous sample, then maps each value through the
-// channel's volume table. A note sounds until the next command: a looped sound
-// keeps wrapping between its loop points until a rest releases it to play on
-// to the end of the sample. A note that starts over a sounding one fades it out
-// first, as the Mac Plus synthesizer does; the color Mac's cuts it off with a
-// click wherever the wave happens to be. Output is held between Mac samples up to the
-// device rate, then low-passed at 7.5 kHz: Apple puts the ASC sound system's
-// useful bandwidth there, set by the analog filter in its Sony sound chips
-// (Guide to the Macintosh Family Hardware, 1990, ch. 13). The guide doesn't
-// give the filter's order, so it is modeled as 2-pole.
+// the Apple Sound Chip, fed the commands HyperCard sends. The sampled-sound
+// synthesizer steps through 8-bit samples at 22,254.5 Hz with a 16.16
+// fixed-point phase, interpolating linearly from the previous sample, then maps
+// each value through the channel's volume table. A note sounds until the next
+// command: a looped sound keeps wrapping between its loop points until a rest
+// releases it to play on to the end of the sample. A note that starts over a
+// sounding one fades it out first, as the Mac Plus synthesizer does; the color
+// Mac's cuts it off with a click wherever the wave happens to be. Output is
+// held between Mac samples up to the device rate, then low-passed at 7.5 kHz:
+// Apple puts the ASC sound system's useful bandwidth there, set by the analog
+// filter in its Sony sound chips (Guide to the Macintosh Family Hardware, 1990,
+// ch. 13). The guide doesn't give the filter's order, so it is modeled as
+// 2-pole.
 
 const MAC_RATE = 22254.545454;
 const BANDWIDTH = 7500;
@@ -23,7 +22,8 @@ const GAP = 2;
 const WEIGHTS = [[1, 2], [1, 2], [1], [1], [2], [2], [], []];
 
 // A 2-pole Butterworth low-pass at `cutoff` Hz for the given sample rate. A
-// device rate too low to carry the cutoff already band-limits on its own.
+// device rate too low to carry the cutoff goes without; no browser defaults to
+// one.
 function lowPass(cutoff, rate) {
   if (cutoff >= rate * 0.45) {
     return { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0, x1: 0, x2: 0, y1: 0, y2: 0 };
@@ -118,7 +118,6 @@ class SoundManager extends AudioWorkletProcessor {
     }
     switch (cmd.op) {
       case "note":
-      case "freq":
       case "buffer":
         // A note arriving mid-fade replaces only the one waiting behind it
         if (cmd.op === "buffer") this.fade = null;
@@ -191,8 +190,8 @@ class SoundManager extends AudioWorkletProcessor {
   }
 
   // The old note plays on uninterpolated, each pass at half the last, with
-  // truncating shifts, unless its sample runs out first. The new note's
-  // duration runs on meanwhile.
+  // truncating shifts, until it reaches its loop end (its sample's end, once
+  // released) at the latest. The new note's duration runs on meanwhile.
   faded() {
     const f = this.fade;
     const v = f.voice;

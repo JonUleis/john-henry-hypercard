@@ -87,6 +87,7 @@ const compare = (a, b) => {
 // ties go by name. A click or an arrow key picks a row.
 export default {
   name: "FinderList",
+  emits: ["pick"],
   components: { ScrollBar, SizeBox },
   props: {
     label: { type: String, required: true },
@@ -118,7 +119,7 @@ export default {
     this.resized = new ResizeObserver(this.measure);
     this.resized.observe(this.$refs.list);
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.resized.disconnect();
   },
   methods: {
@@ -154,7 +155,8 @@ export default {
 </script>
 
 <style lang="scss">
-@import "../window";
+@use "sass:string";
+@use "../window" as *;
 
 .finder {
   display: flex;
@@ -165,7 +167,9 @@ export default {
   // Column headings over a double rule, as the Finder draws them
   &__head {
     border-bottom: 0.1em solid;
-    box-shadow: 0 0.2em 0 #fff, 0 0.3em 0 #000;
+    box-shadow:
+      0 0.2em 0 #fff,
+      0 0.3em 0 #000;
     flex: none;
     height: 1.8em;
     margin-bottom: 0.3em;
@@ -189,7 +193,6 @@ export default {
   &__heading,
   &__cell {
     position: absolute;
-    top: 0.2em;
 
     > span {
       display: block;
@@ -207,7 +210,6 @@ export default {
   &__heading {
     @extend %bare-button;
     text-align: left;
-    top: 0.4em;
 
     > span {
       overflow: visible;
@@ -216,7 +218,7 @@ export default {
     // The column the list is in order by, underlined two pixels below the line
     &.is-sorted span {
       text-decoration: underline;
-      text-underline-offset: calc(0.2em / 0.9);
+      text-underline-offset: string.unquote("calc(0.2em / 0.9)");
     }
   }
 
@@ -230,11 +232,7 @@ export default {
     flex: 1;
     overflow: scroll;
     scroll-snap-type: y mandatory;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    @include no-scrollbar;
 
     li {
       height: 1.6em;

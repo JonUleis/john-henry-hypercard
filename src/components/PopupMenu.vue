@@ -9,10 +9,9 @@
       paddingBottom: below
     }"
   >
-    <template v-for="(item, i) in items">
+    <template v-for="(item, i) in items" :key="i">
       <li
         v-if="item"
-        :key="i"
         role="menuitem"
         :class="{ 'is-current': i === current, 'is-hover': i === hover }"
         @pointerenter="enter($event, i)"
@@ -21,7 +20,6 @@
       </li>
       <li
         v-else
-        :key="i"
         role="separator"
         class="popup-menu__rule"
         @pointerenter="enter($event, null)"
@@ -53,6 +51,7 @@ const TICK = 1000 / 60.15;
 // dividing line.
 export default {
   name: "PopupMenu",
+  emits: ["choose", "close"],
   inject: ["macWindow"],
   props: {
     items: { type: Array, required: true },
@@ -123,7 +122,7 @@ export default {
       window.addEventListener("keydown", this.key);
     });
   },
-  beforeDestroy() {
+  beforeUnmount() {
     clearTimeout(this.listen);
     clearTimeout(this.blink);
     window.removeEventListener("pointerdown", this.press);
@@ -196,7 +195,8 @@ export default {
 </script>
 
 <style lang="scss">
-@import "../window";
+@use "sass:string";
+@use "../window" as *;
 
 .popup-menu {
   @extend %popup-shadow;
@@ -211,7 +211,7 @@ export default {
   li {
     @include geneva-9;
     display: block;
-    padding: 0 1em 0 calc(1.2em / 0.9);
+    padding: 0 1em 0 string.unquote("calc(1.2em / 0.9)");
     position: relative;
     white-space: nowrap;
 
@@ -222,7 +222,7 @@ export default {
 
     &.is-current::before {
       content: "•";
-      left: calc(0.2em / 0.9);
+      left: string.unquote("calc(0.2em / 0.9)");
       position: absolute;
     }
   }
@@ -232,7 +232,7 @@ export default {
   &.is-tall {
     box-shadow: 0.1em 0.1em #000;
     overflow-y: auto;
-    scrollbar-width: none;
+    @include no-scrollbar;
 
     &::after {
       display: none;
@@ -241,17 +241,17 @@ export default {
 
   // The Menu Manager's dotted line between groups, a row high
   &__rule {
-    height: calc(1.2em / 0.9);
+    height: string.unquote("calc(1.2em / 0.9)");
 
     &::after {
       background: linear-gradient(90deg, #000 50%, transparent 0) 0 0 /
-        calc(0.2em / 0.9) 100%;
+        string.unquote("calc(0.2em / 0.9)") 100%;
       content: "";
-      height: calc(0.1em / 0.9);
+      height: string.unquote("calc(0.1em / 0.9)");
       left: 0;
       position: absolute;
       right: 0;
-      top: calc(0.6em / 0.9);
+      top: string.unquote("calc(0.6em / 0.9)");
     }
   }
 }

@@ -14,32 +14,31 @@
         />
       </span>
       <button
-        v-else
-        class="head__label head__name"
-        :style="at(48, 7)"
-        tabindex="-1"
-        @pointerdown.prevent="openMenu($event, 'songs')"
-      >
-        <span>{{ song.name }}</span>
-      </button>
-      <button
         ref="songs"
         class="popup"
-        :style="at(178, 5)"
-        aria-label="Songs"
+        :class="{ 'popup--named': !editable }"
+        :style="at(songMenu.x, songMenu.y)"
+        :aria-label="editable ? 'Songs' : null"
         @pointerdown.prevent="openMenu($event, 'songs')"
         @keydown.enter.space.down.prevent="openMenu($event, 'songs')"
       >
-        <svg class="popup__triangle" viewBox="0 0 7 4" :style="at(5, 4)">
+        <span v-if="!editable" class="head__label" :style="at(12, 0)">
+          <span>{{ songLabel }}</span>
+        </span>
+        <svg
+          class="popup__triangle"
+          viewBox="0 0 7 4"
+          :style="at(songMenu.triangle, 4)"
+        >
           <path :d="$options.chrome.triangle" />
         </svg>
       </button>
       <popup-menu
         v-if="menu === 'songs'"
         :items="library"
-        :current="Math.max(0, library.findIndex(i => i && i.value === song))"
-        :x="178"
-        :y="5"
+        :current="Math.max(0, songIndex)"
+        :x="songMenu.x"
+        :y="songMenu.y"
         @choose="choose"
         @close="menu = null"
       />
@@ -56,7 +55,7 @@
         >
         <button
           class="popup"
-          :style="at(52, 6)"
+          :style="at($options.handlerMenu.x, $options.handlerMenu.y)"
           aria-label="Handlers"
           :disabled="!handlers.length"
           @pointerdown.prevent="openMenu($event, 'handlers')"
@@ -70,8 +69,8 @@
           v-if="menu === 'handlers'"
           :items="handlerItems"
           :current="handlerAt"
-          :x="52"
-          :y="6"
+          :x="$options.handlerMenu.x"
+          :y="$options.handlerMenu.y"
           @choose="jump"
           @close="menu = null"
         />
@@ -128,7 +127,11 @@
           </button>
           <button class="mac-btn" @click="$emit('copy', script)">Copy</button>
           <button class="mac-btn" @click="$emit('fresh')">New</button>
-          <button class="mac-btn" @click="$refs.share.open(link())">
+          <button
+            v-if="editable || song.shared"
+            class="mac-btn"
+            @click="$refs.share.open(link())"
+          >
             Share
           </button>
           <button v-if="editable" class="mac-btn" @click="$refs.confirm.open()">
@@ -169,7 +172,7 @@ import PopupMenu from "./PopupMenu.vue";
 import ScopeScreen from "./ScopeScreen.vue";
 import ScrollBar from "./ScrollBar.vue";
 import ShareDialog from "./ShareDialog.vue";
-import { download, share, slug } from "../share";
+import { download, share } from "../share";
 import SizeBox from "./SizeBox.vue";
 
 const ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;" };
@@ -181,6 +184,7 @@ let refocus = false;
 
 export default {
   name: "ScriptWindow",
+  emits: ["rename", "copy", "fresh", "remove", "edit", "choose"],
   components: {
     MacAlert,
     PopupMenu,
@@ -195,6 +199,7 @@ export default {
   // the least that keeps the strip of extras whole, in Mac pixels
   frame: { x: 21, y: 42, w: 472, h: 317 },
   smallest: { w: 470, h: 173 },
+  handlerMenu: { x: 52, y: 6 },
   chrome: art.chrome,
   props: {
     song: { type: Object, required: true },
@@ -232,6 +237,23 @@ export default {
         .split("\n")
         .flatMap((text, row) => (/^\s*--/.test(text) ? [row] : []));
     },
+    // The song's place in the song menu, whose label the pop-up shows, track
+    // number and all
+    songIndex() {
+      return this.library.findIndex(i => i && i.value === this.song);
+    },
+    // A song deleted in another tab drops out of the menu while still open
+    songLabel() {
+      const item = this.library[this.songIndex];
+      return item ? item.label : this.song.name;
+    },
+    // A name you can type beside an arrow box, or the stack's song named in
+    // a pop-up level with Handlers; the triangle stays put either way
+    songMenu() {
+      return this.editable
+        ? { x: 178, y: 5, triangle: 5 }
+        : { x: 46, y: 6, triangle: 137 };
+    },
     length() {
       return this.script.length.toLocaleString("en-US");
     },
@@ -246,14 +268,14 @@ export default {
         return Object.values(parse(this.script).handlers).sort(
           (a, b) => a.start - b.start
         );
-      } catch (e) {
+      } catch {
         return [];
       }
     },
     marks() {
       try {
         return annotate(this.script, sounds);
-      } catch (e) {
+      } catch {
         return [];
       }
     },
@@ -297,7 +319,7 @@ export default {
     if (refocus) this.$refs.songs.focus();
     refocus = false;
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.halt();
     this.resized.disconnect();
     // The player may be another window's by now
@@ -312,8 +334,8 @@ export default {
           mark.start === this.current
             ? " is-current"
             : this.played[mark.start]
-            ? " is-played"
-            : "";
+              ? " is-played"
+              : "";
         return `note p${mark.pitch === null ? "r" : mark.pitch}${state}`;
       }
       const active =
@@ -442,17 +464,19 @@ export default {
       }
       return Math.max(top, Math.min(at - 1, bottom - shown + 1));
     },
-    // Scrolls a row a frame, as holding a scroll arrow does, so the text keeps
-    // to its rows on the way; sideways it moves a few characters a frame
+    // Scrolls whole rows a frame, as holding a scroll arrow does, so the text
+    // keeps to its rows on the way; sideways it moves a few characters a
+    // frame. A longer way goes faster, so a far note shows while it sounds.
     glide(top, left) {
       this.halt();
       const s = this.$refs.scroller;
       const from = { top: s.scrollTop, left: s.scrollLeft };
       const rows = Math.round((top - from.top) / this.line);
       const chars = Math.round((left - from.left) / this.char);
+      const steps = Math.max(Math.abs(rows), Math.ceil(Math.abs(chars) / 4));
       const frames = this.still.matches
         ? 1
-        : Math.max(1, Math.abs(rows), Math.ceil(Math.abs(chars) / 4));
+        : Math.max(1, Math.min(steps, Math.ceil(2 * Math.sqrt(steps))));
       let frame = 0;
       const step = () => {
         frame++;
@@ -514,22 +538,21 @@ export default {
       this.menu = menu;
     },
     download,
-    // Yours is stored for its link; someone's shared song keeps its own, and
-    // the stack's are linked by name
+    // Yours is stored for its link; someone's shared song keeps its own
     async link() {
       const { song } = this;
-      const path = this.editable
-        ? await share(song)
-        : song.shared
-        ? song.shared.id
-        : slug(song.name);
+      const path = this.editable ? await share(song) : song.shared.id;
       return `${location.origin}/${path}`;
     },
-    choose(song) {
+    async choose(song) {
       this.menu = null;
       if (song === this.song) return;
       refocus = document.activeElement === this.$refs.songs;
       this.$emit("choose", song);
+      // The window that replaces this one mounts in this tick; Import… opens
+      // a file picker instead, and nothing mounts
+      await this.$nextTick();
+      refocus = false;
     },
     jump(handler) {
       this.halt();
@@ -558,7 +581,9 @@ export default {
 </script>
 
 <style lang="scss">
-@import "../window";
+@use "sass:list";
+@use "sass:string";
+@use "../window" as *;
 
 // Per pitch class: its color, a shade of it readable as text on white
 // (4.5:1), and the text color readable on it
@@ -703,18 +728,6 @@ $pitches: (
   }
 }
 
-// The stack's songs are read only, so their name opens the song menu
-.head__name {
-  @extend %bare-button;
-}
-
-// A long name stops short of the song menu; the title bar shows it whole
-.head__name span {
-  max-width: calc(12.8em / 0.9);
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 // A field in a box of its own, placed in Mac pixels like the labels, with
 // its smaller type inside
 .head__field {
@@ -725,7 +738,7 @@ $pitches: (
   input {
     @include text-field;
     height: 100%;
-    padding: 0 calc(0.2em / 0.9);
+    padding: 0 string.unquote("calc(0.2em / 0.9)");
   }
 }
 
@@ -763,6 +776,17 @@ $pitches: (
     shape-rendering: crispEdges;
     width: 0.7em;
   }
+  // The stack's songs are read only, so their name sits in the song menu,
+  // lined up with the items as the System lines up a pop-up's
+  &--named {
+    width: 15.1em;
+
+    .head__label span {
+      max-width: string.unquote("calc(12em / 0.9)");
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
 }
 
 // Scrolling stops only on whole rows, so the text keeps to the same lines
@@ -771,11 +795,7 @@ $pitches: (
   overflow: scroll;
   scroll-padding-top: 0.3em;
   scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  @include no-scrollbar;
 
   // As wide as the longest line, so scrolling sideways stops at its end
   &__page {
@@ -792,7 +812,7 @@ $pitches: (
 
     i {
       display: block;
-      height: unquote("round(1.1em, 1px)");
+      height: string.unquote("round(1.1em, 1px)");
       scroll-snap-align: start;
     }
   }
@@ -803,7 +823,7 @@ $pitches: (
     font-size: 0.9em;
     letter-spacing: 0;
     // Whole pixels, as Safari only scrolls by whole pixels
-    line-height: unquote("round(11em / 9, 1px)");
+    line-height: string.unquote("round(11em / 9, 1px)");
     margin: 0;
     white-space: pre;
   }
@@ -818,16 +838,16 @@ $pitches: (
     border: 0;
     caret-color: #000;
     color: transparent;
-    height: calc(100% - 0.3em / 0.9);
-    left: calc(1.9em / 0.9);
+    height: string.unquote("calc(100% - 0.3em / 0.9)");
+    left: string.unquote("calc(1.9em / 0.9)");
     outline: none;
     overflow: hidden;
     padding: 0;
     position: absolute;
     resize: none;
-    top: calc(0.3em / 0.9);
+    top: string.unquote("calc(0.3em / 0.9)");
     user-select: text;
-    width: calc(100% - 2.5em / 0.9);
+    width: string.unquote("calc(100% - 2.5em / 0.9)");
 
     &::selection {
       background: rgba(#000, 0.25);
@@ -842,7 +862,7 @@ $pitches: (
 
   @each $pitch, $colors in $pitches {
     .p#{$pitch}.is-played {
-      color: nth($colors, 2);
+      color: list.nth($colors, 2);
     }
   }
 }
@@ -850,8 +870,8 @@ $pitches: (
 // The sounding note, in the script and in the legend
 @each $pitch, $colors in $pitches {
   .p#{$pitch}.is-current {
-    background: nth($colors, 1);
-    color: nth($colors, 3);
+    background: list.nth($colors, 1);
+    color: list.nth($colors, 3);
   }
 }
 
@@ -859,21 +879,24 @@ $pitches: (
   display: flex;
   font-family: "Monaco 9";
   font-size: 0.9em;
-  gap: calc(0.2em / 0.9);
+  gap: string.unquote("calc(0.2em / 0.9)");
   list-style: none;
   margin: 0;
   padding: 0;
 
   li {
-    line-height: calc(1.3em / 0.9);
-    min-width: calc(1.4em / 0.9);
-    padding: 0 calc(0.1em / 0.9);
+    line-height: string.unquote("calc(1.3em / 0.9)");
+    min-width: string.unquote("calc(1.4em / 0.9)");
+    padding: 0 string.unquote("calc(0.1em / 0.9)");
     text-align: center;
   }
 
   @each $pitch, $colors in $pitches {
     .p#{$pitch} {
-      box-shadow: inset 0 calc(-0.3em / 0.9) nth($colors, 1);
+      box-shadow: inset
+        0
+        string.unquote("calc(-0.3em / 0.9)")
+        list.nth($colors, 1);
     }
   }
 }

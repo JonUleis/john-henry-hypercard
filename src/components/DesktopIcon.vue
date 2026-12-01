@@ -10,17 +10,16 @@
       <path class="desktop-icon__inside" :d="icon.interior" />
       <path :d="icon.frame" />
     </svg>
-    <span ref="label" :title="label">{{ label }}</span>
+    <span :title="label">{{ label }}</span>
   </button>
 </template>
 
 <script>
-import snap from "../snap";
-
 // A Finder icon: a click selects it and a double-click opens it. A touch
 // screen has no double-click, so there a tap on the selected icon opens it.
 export default {
   name: "DesktopIcon",
+  emits: ["open"],
   props: {
     icon: { type: Object, required: true },
     label: { type: String, required: true }
@@ -28,14 +27,7 @@ export default {
   data() {
     return { selected: false, touch: false };
   },
-  mounted() {
-    // A name an odd number of pixels wide, centered, lands between two, and a
-    // rename changes its width; the page snaps it again as it resizes
-    this.resized = new ResizeObserver(() => snap(this.$refs.label));
-    this.resized.observe(this.$refs.label);
-  },
-  beforeDestroy() {
-    this.resized.disconnect();
+  beforeUnmount() {
     window.removeEventListener("pointerdown", this.elsewhere);
   },
   methods: {
@@ -57,7 +49,8 @@ export default {
 </script>
 
 <style lang="scss">
-@import "../window";
+@use "sass:string";
+@use "../window" as *;
 
 // Positions in Mac pixels of 0.1em, as on the card
 .desktop-icon {
@@ -87,7 +80,7 @@ export default {
     overflow: hidden;
     text-overflow: ellipsis;
     @include geneva-9;
-    padding: 0 calc(0.2em / 0.9);
+    padding: 0 string.unquote("calc(0.2em / 0.9)");
     position: relative;
     white-space: nowrap;
   }

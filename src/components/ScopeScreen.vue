@@ -24,7 +24,7 @@ export default {
     this.resized.observe(this.$el);
     this.frame = requestAnimationFrame(this.draw);
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.resized.disconnect();
     cancelAnimationFrame(this.frame);
   },

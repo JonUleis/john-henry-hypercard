@@ -1,10 +1,10 @@
 // The slice of HyperTalk the John Henry stack is written in: handlers, globals,
 // `put`, `send`, calling a handler by name, and `play`, which follows HyperCard
-// Player 2.4.1's own code (see tools/FINDINGS.md).
+// Player 2.4.1's own code.
 
-import { playCommands } from "./sound.js";
+import { MAX_HALF_MS, MIN_HALF_MS, playCommands } from "./sound.js";
 
-export class HyperTalkError extends Error {
+class HyperTalkError extends Error {
   constructor(message, at) {
     super(message);
     this.at = at;
@@ -94,7 +94,7 @@ const freshNotes = () => ({ octave: 4, semitone: 0, units: 96 });
 // HyperCard never rejects a note: characters it doesn't know are skipped.
 // Octave, semitone and duration carry over between the notes of one command,
 // and MIDI note 0 is a rest.
-export function readNote(text, state) {
+function readNote(text, state) {
   const numeric = /^[0-9]/.test(text);
   let number = 0;
   let units = 0;
@@ -237,8 +237,8 @@ export function annotate(script, sounds) {
 
 // Runs a handler, yielding each note `play` asks for along with the Sound
 // Manager commands HyperCard sends for it. Playback pulls notes only as fast
-// as it needs them, the way HyperCard kept its sound queue topped up while the
-// script ran on ahead.
+// as it needs them, as HyperCard's script ran on ahead until its sound queue
+// was full.
 export function* run(script, sounds, entry = "mouseUp") {
   const { handlers } = parse(script);
   const globals = {};
@@ -249,6 +249,8 @@ export function* run(script, sounds, entry = "mouseUp") {
     if (!handler) {
       throw new HyperTalkError(`Can't understand "${name}".`, from.start);
     }
+    // HyperCard's own limit isn't known; 32 calls is far deeper than any song
+    // goes
     if (stack.length > 32) {
       throw new HyperTalkError("Too much recursion.", from.start);
     }
@@ -351,7 +353,11 @@ export function* run(script, sounds, entry = "mouseUp") {
     const state = freshNotes();
     const notes = noteWords.map(token => {
       const { midi, units, amp } = readNote(token.text, state);
-      const halfMs = pin(Math.trunc((1250 * units) / tempo), 47, 32767);
+      const halfMs = pin(
+        Math.trunc((1250 * units) / tempo),
+        MIN_HALF_MS,
+        MAX_HALF_MS
+      );
       return { token, midi, halfMs, amp };
     });
     const commands = playCommands(sound, notes);

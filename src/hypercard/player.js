@@ -23,7 +23,7 @@ export default class Player {
   // audio muted.
   unlock() {
     if (!this.ctx) {
-      this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      this.ctx = new AudioContext();
       // Play through the iPhone silent switch
       if (navigator.audioSession) navigator.audioSession.type = "playback";
     }
@@ -38,11 +38,11 @@ export default class Player {
   }
 
   async connect() {
-    const response = await fetch(`${process.env.BASE_URL}sounds.bin`);
+    const response = await fetch(`${import.meta.env.BASE_URL}sounds.bin`);
     if (!response.ok) throw new Error(`sounds.bin: ${response.status}`);
     const bytes = await response.arrayBuffer();
     await this.ctx.audioWorklet.addModule(
-      `${process.env.BASE_URL}sound-manager.js`
+      `${import.meta.env.BASE_URL}sound-manager.js`
     );
     this.node = new AudioWorkletNode(this.ctx, "sound-manager");
     const gain = new GainNode(this.ctx, { gain: VOLUME });
@@ -83,6 +83,7 @@ export default class Player {
     } catch (e) {
       // The samples didn't download, or AudioWorklet is missing: it needs a
       // secure page (https or localhost) and a current browser
+      console.error(e);
       if (this.session !== session) return;
       this.session = null;
       onError(new Error("Couldn't load sound."));

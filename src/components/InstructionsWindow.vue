@@ -74,8 +74,7 @@
     </p>
     <pre>
 global tp
-put 185 into tp</pre
-    >
+put 185 into tp</pre>
     <p>
       keeps the tempo in a variable, so every <code>play … tempo tp</code> in
       the script shares it.

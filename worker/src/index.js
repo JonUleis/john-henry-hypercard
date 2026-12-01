@@ -43,7 +43,7 @@ async function readSong(request) {
   let body;
   try {
     body = JSON.parse(text);
-  } catch (e) {
+  } catch {
     return { error: "Not JSON", status: 400 };
   }
   if (!body || typeof body !== "object") {
@@ -116,7 +116,7 @@ async function remove(request, env, id) {
   let key;
   try {
     ({ key } = JSON.parse(await request.text()));
-  } catch (e) {
+  } catch {
     return json({ error: "Not JSON" }, 400);
   }
   if (typeof key !== "string") return json({ error: "No key" }, 403);

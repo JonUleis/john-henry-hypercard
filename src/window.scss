@@ -1,3 +1,5 @@
+@use "sass:string";
+
 // The card, a desktop icon's column and the gap to the screen's edge, in
 // Mac pixels of 0.1em
 $card-width: 51.4em;
@@ -7,7 +9,22 @@ $icon-inset: 0.4em;
 
 // Geneva 9 on its own 12-pixel lines, the Finder's and HyperCard's small type
 @mixin geneva-9 {
-  font: 0.9em / calc(12 / 9) "Geneva 9";
+  font: 0.9em / string.unquote("calc(12 / 9)") "Geneva 9";
+}
+
+// Chicago 12 on its 15-pixel lines, the System's type for titles and buttons
+@mixin chicago-12 {
+  font-size: 1.2em;
+  line-height: 1.25;
+}
+
+// A scroller that our own scroll bars drive, so the browser draws none
+@mixin no-scrollbar {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 // A popup's one-pixel shadow, set off by a pixel's gap
@@ -24,7 +41,7 @@ $icon-inset: 0.4em;
 @mixin text-field {
   @include geneva-9;
   background: #fff;
-  border: calc(0.1em / 0.9) solid;
+  border: string.unquote("calc(0.1em / 0.9)") solid;
   border-radius: 0;
   color: inherit;
   margin: 0;
@@ -95,7 +112,8 @@ $icon-inset: 0.4em;
 @mixin drag-outline {
   background: conic-gradient(#fff 25%, #000 0 50%, #fff 0 75%, #000 0) 0 0 /
     0.2em 0.2em;
-  mask: linear-gradient(#000 0 0) top / 100% 0.1em no-repeat,
+  mask:
+    linear-gradient(#000 0 0) top / 100% 0.1em no-repeat,
     linear-gradient(#000 0 0) bottom / 100% 0.1em no-repeat,
     linear-gradient(#000 0 0) left / 0.1em 100% no-repeat,
     linear-gradient(#000 0 0) right / 0.1em 100% no-repeat;

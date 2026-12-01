@@ -31,7 +31,7 @@ export default {
     this.resized = new ResizeObserver(this.measure);
     this.resized.observe(this.$refs.text);
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.resized.disconnect();
   },
   methods: {
@@ -47,7 +47,8 @@ export default {
 </script>
 
 <style lang="scss">
-@import "../window";
+@use "sass:string";
+@use "../window" as *;
 
 .doc {
   display: flex;
@@ -58,26 +59,22 @@ export default {
     flex: 1;
     overflow-x: hidden;
     overflow-y: scroll;
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
+    @include no-scrollbar;
   }
 
   &__page {
     @include geneva-9;
-    padding: 0 calc(0.8em / 0.9);
+    padding: 0 string.unquote("calc(0.8em / 0.9)");
 
     // A heading and the space under it take two lines
     h2 {
-      font: normal calc(1.2em / 0.9) / 1.25 "Chicago 12";
-      margin: 0 0 calc(0.9em / 1.2);
+      font: normal string.unquote("calc(1.2em / 0.9)") / 1.25 "Chicago 12";
+      margin: 0 0 string.unquote("calc(0.9em / 1.2)");
     }
 
     p,
     dl {
-      margin: 0 0 calc(1.2em / 0.9);
+      margin: 0 0 string.unquote("calc(1.2em / 0.9)");
     }
 
     > :last-child {
@@ -97,14 +94,14 @@ export default {
     }
 
     pre {
-      font: 1em / calc(12 / 9) "Monaco 9";
-      margin: 0 0 0 calc(1.2em / 0.9);
+      font: 1em / string.unquote("calc(12 / 9)") "Monaco 9";
+      margin: 0 0 0 string.unquote("calc(1.2em / 0.9)");
       white-space: pre;
     }
 
     dl {
       display: grid;
-      gap: 0 calc(1.2em / 0.9);
+      gap: 0 string.unquote("calc(1.2em / 0.9)");
       grid-template-columns: auto 1fr;
     }
 

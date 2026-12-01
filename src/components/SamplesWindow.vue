@@ -131,8 +131,9 @@ const ROWS = stack.sounds
         size: `${Math.ceil(sound.length / 1024)}K`,
         length: `${seconds.toFixed(2)} s`,
         rate: `${(sound.rate / 1000).toFixed(1)} kHz`,
-        key: `${PITCHES[sound.baseNote % 12]}${Math.floor(sound.baseNote / 12) -
-          1}`,
+        key: `${PITCHES[sound.baseNote % 12]}${
+          Math.floor(sound.baseNote / 12) - 1
+        }`,
         note,
         songs: songs.length ? songs.map(song => SHORT[song]).join(", ") : "—"
       }
@@ -141,6 +142,7 @@ const ROWS = stack.sounds
 
 export default {
   name: "SamplesWindow",
+  emits: ["play"],
   components: { FinderList },
   columns: [
     { key: "name", label: "Name", x: 38, w: 64 },

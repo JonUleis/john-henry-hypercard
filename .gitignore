@@ -20,11 +20,8 @@ yarn-error.log*
 *.sln
 *.sw?
 
-# Uncompressed
-*.wav
-
-# Python
-__pycache__
-
 # Wrangler's local state
 .wrangler
+
+# The Worker config, kept in the private tools repo and linked in
+/worker/wrangler.toml

@@ -1,0 +1,57 @@
+# Every push and pull request is linted and built; master goes live at
+# johnhenry.tmbg.app, the site and the shared-song Worker together
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+# One deploy at a time; a newer push replaces one still waiting
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: yarn
+      - run: yarn install --frozen-lockfile
+      # `yarn lint` fixes what it can; here a fix means the push wasn't linted
+      - run: yarn eslint --max-warnings 0 .
+      - run: yarn build
+
+      # The Worker's config holds the Cloudflare IDs, so it's kept in the
+      # private tools repo, read with a read-only deploy key
+      - name: Fetch the Worker's config
+        if: github.event_name == 'push'
+        uses: actions/checkout@v7
+        with:
+          repository: JonUleis/john-henry-hypercard-tools
+          ssh-key: ${{ secrets.TOOLS_DEPLOY_KEY }}
+          path: .tools
+      - name: Use the Worker's config, its IDs masked in the logs
+        if: github.event_name == 'push'
+        run: |
+          cp .tools/worker/wrangler.toml worker/wrangler.toml
+          grep -oE '^(account_id|database_id) = "[^"]+"' worker/wrangler.toml |
+            cut -d '"' -f 2 | sed 's/^/::add-mask::/'
+
+      # The schema only creates what's missing, so it's safe on every deploy
+      - name: Update the database schema
+        if: github.event_name == 'push'
+        working-directory: worker
+        run: npx wrangler d1 execute john-henry-songs --remote --file schema.sql
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Deploy
+        if: github.event_name == 'push'
+        working-directory: worker
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

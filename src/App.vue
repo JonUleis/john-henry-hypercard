@@ -1,16 +1,14 @@
 <template>
   <div id="app" :class="{ playing, mobile }">
     <header>
-      <span v-if="mobile">
-        Turn your device sideways to enjoy.
-      </span>
+      <span v-if="mobile"> Turn your device sideways to enjoy. </span>
     </header>
     <icon-column v-if="!mobile" ref="icons" :icons="icons" />
     <div ref="stage" class="stage">
       <icon-column v-if="mobile" class="desktop--stage" :icons="icons" />
       <mac-window
         class="hypercard"
-        :rect.sync="card"
+        v-model:rect="card"
         :closable="false"
         :zoomable="false"
         :clear="iconColumn"
@@ -117,9 +115,9 @@
       <mac-window
         v-if="isOpen('editor')"
         :title="editorTitle"
-        :rect.sync="editor"
+        v-model:rect="editor"
         resizable
-        :min="$options.components.ScriptWindow.smallest"
+        :min="$options.editorMin"
         :style="{ zIndex: depth('editor') }"
         :active="atFront('editor')"
         @front="front('editor')"
@@ -142,7 +140,7 @@
       <mac-window
         v-if="isOpen('samples')"
         title="Samples"
-        :rect.sync="samples"
+        v-model:rect="samples"
         resizable
         :style="{ zIndex: depth('samples') }"
         :active="atFront('samples')"
@@ -154,7 +152,7 @@
       <mac-window
         v-if="isOpen('readMe')"
         title="Read Me"
-        :rect.sync="readMe"
+        v-model:rect="readMe"
         resizable
         :style="{ zIndex: depth('readMe') }"
         :active="atFront('readMe')"
@@ -166,7 +164,7 @@
       <mac-window
         v-if="isOpen('instructions')"
         title="Instructions"
-        :rect.sync="instructions"
+        v-model:rect="instructions"
         resizable
         :style="{ zIndex: depth('instructions') }"
         :active="atFront('instructions')"
@@ -205,6 +203,7 @@
 
 <script>
 import isMobile from "ismobilejs";
+import { markRaw } from "vue";
 import IconColumn from "./components/IconColumn.vue";
 import InstructionsWindow from "./components/InstructionsWindow.vue";
 import MacAlert from "./components/MacAlert.vue";
@@ -214,7 +213,7 @@ import SamplesWindow from "./components/SamplesWindow.vue";
 import ScriptWindow from "./components/ScriptWindow.vue";
 import Player from "./hypercard/player";
 import art from "./hypercard/art.json";
-import { at } from "./mac";
+import { at, box } from "./mac";
 import fit from "./fit";
 import stack from "./hypercard/stack.json";
 import snap from "./snap";
@@ -228,10 +227,11 @@ import songs, {
   taken,
   update
 } from "./songs";
-import { SHARED, open as openShared, slug, unshare } from "./share";
+import { SHARED, open as openShared, unshare } from "./share";
 
+// Kept raw, so a song the editor holds is still the one here
 const stock = {};
-stack.songs.forEach(song => (stock[song.name] = song));
+stack.songs.forEach(song => (stock[song.name] = markRaw(song)));
 // The stack's songs in the album's running order; Nyquil Driver came out as
 // AKA Driver
 const ALBUM = [
@@ -257,7 +257,8 @@ const ALBUM = [
   "The End of the Tour"
 ].map(name => stock[name]);
 
-// The song menu's command, after its songs
+// The song menu's commands, after its songs
+const NEW = "new";
 const IMPORT = "import";
 
 // The card's painted introduction, line by line: bold runs, and two words the
@@ -298,12 +299,13 @@ export default {
 
   // A new song's script, ready for notes
   blank: "on mouseUp\n  play Acc tempo 120 c4q\nend mouseUp",
-  // The desktop's icons, top to bottom, and what each opens
+  editorMin: ScriptWindow.smallest,
+  // The desktop's icons, top to bottom, and the window each opens
   desktop: [
-    { icon: "readMe", label: "Read Me", open: "read" },
-    { icon: "scriptEditor", label: "Script Editor", open: "edit" },
-    { icon: "samples", label: "Samples", open: "listSamples" },
-    { icon: "instructions", label: "Instructions", open: "instruct" }
+    { icon: "readMe", label: "Read Me", window: "readMe" },
+    { icon: "scriptEditor", label: "Script Editor", window: "editor" },
+    { icon: "samples", label: "Samples", window: "samples" },
+    { icon: "instructions", label: "Instructions", window: "instructions" }
   ],
   data() {
     return {
@@ -322,10 +324,9 @@ export default {
       card: { x: 0, y: 0, w: 514, h: 362 },
       // The open windows, back to front
       order: ["card"],
-      // The desktop's icons, which the card mustn't cover; on phones they sit
-      // in the footer instead
+      // The desktop's icons, which the card mustn't cover; on phones they turn
+      // with the card on the stage instead
       iconColumn: null,
-      mine: songs,
       info: false
     };
   },
@@ -340,14 +341,14 @@ export default {
         : `Script of "${name}"`;
     },
     // The editor's song menu: the album by track number, then yours, then a
-    // shared song while it's open, then Import…, as classic pop-ups ended in
-    // an "Other…"
+    // shared song while it's open, then New and Import…, as classic pop-ups
+    // ended in an "Other…"
     library() {
       const album = ALBUM.map((song, i) => ({
         label: `${i + 1}. ${song.name}`,
         value: song
       }));
-      const mine = this.mine.list.map(song => ({
+      const mine = songs.list.map(song => ({
         label: song.name,
         value: song
       }));
@@ -355,7 +356,10 @@ export default {
         this.song && this.song.shared && !owns(this.song)
           ? [{ label: this.song.name, value: this.song }]
           : [];
-      const commands = [{ label: "Import…", value: IMPORT }];
+      const commands = [
+        { label: "New", value: NEW },
+        { label: "Import…", value: IMPORT }
+      ];
       return [album, mine, visiting, commands]
         .filter(group => group.length)
         .flatMap((group, i) => (i ? [null, ...group] : group));
@@ -364,7 +368,7 @@ export default {
       return this.$options.desktop.map(item => ({
         ...item,
         key: item.label,
-        open: () => this[item.open]()
+        open: () => this.openWindow(item.window)
       }));
     }
   },
@@ -374,14 +378,16 @@ export default {
   mounted() {
     this.iconColumn = this.$refs.icons ? this.$refs.icons.$el : null;
     const pieces = [this.$refs.stage, ...this.$refs.footer.children];
+    // An icon's name an odd number of pixels wide, centered, lands between two,
+    // and it changes width as its font loads
+    const names = [...this.$el.querySelectorAll(".desktop-icon span")];
     const refit = () => {
       // Phones size the card to the screen instead; a crisp size would shrink it
       if (!this.mobile) fit(this.$el);
-      pieces.forEach(snap);
-      this.$el.querySelectorAll(".desktop-icon span").forEach(snap);
+      [...pieces, ...names].forEach(snap);
     };
     this.resized = new ResizeObserver(refit);
-    [this.$el, ...pieces].forEach(el => this.resized.observe(el));
+    [this.$el, ...pieces, ...names].forEach(el => this.resized.observe(el));
     // Moving to a screen with another pixel ratio resizes nothing
     const watchRatio = () => {
       this.ratio = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
@@ -393,18 +399,16 @@ export default {
     watchRatio();
     this.openLink();
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.ratio.onchange = null;
     this.resized.disconnect();
   },
   methods: {
     at,
-    box({ x, y, width, height }) {
-      return {
-        ...this.at(x, y),
-        width: `${width / 10}em`,
-        height: `${height / 10}em`
-      };
+    box,
+    alert(message) {
+      this.error = message;
+      this.$refs.alert.open();
     },
     open(name) {
       this.player.unlock();
@@ -412,40 +416,31 @@ export default {
         onEnd: this.stopped,
         onError: error => {
           this.stopped();
-          this.error = error.message;
-          this.$refs.alert.open();
+          this.alert(error.message);
         }
       });
       // After the player has ended whatever it was playing
       this.current = name;
     },
-    read() {
-      this.front("readMe");
-    },
-    instruct() {
-      this.front("instructions");
-    },
-    listSamples() {
-      this.front("samples");
-    },
     // A sample plays at its own pitch, cutting off whatever else is playing
     playSample(name) {
       this.player.unlock();
       this.player.play(`on mouseUp\n  play ${name}\nend mouseUp`, {
-        onError: error => {
-          this.error = error.message;
-          this.$refs.alert.open();
-        }
+        onError: error => this.alert(error.message)
       });
     },
-    // It opens on the song it last showed, as HyperCard opened straight onto
-    // a script
-    edit() {
-      if (this.isOpen("editor")) this.front("editor");
-      else this.openSong(this.song || recall(stock) || stock["Snail Shell"]);
+    // The editor opens on the song it last showed, or the album's first
+    // track, as HyperCard opened straight onto a script
+    openWindow(name) {
+      if (name === "editor" && !this.isOpen(name)) {
+        this.openSong(this.song || recall() || ALBUM[0]);
+      } else {
+        this.front(name);
+      }
     },
     pick(value) {
-      if (value === IMPORT) this.$refs.file.click();
+      if (value === NEW) this.fresh();
+      else if (value === IMPORT) this.$refs.file.click();
       else this.show(value);
     },
     // Any text file is a script; its name, less the extension, is the song's
@@ -453,14 +448,10 @@ export default {
       const [file] = e.target.files;
       e.target.value = "";
       if (!file) return;
-      const refuse = () => {
-        this.error = `"${
-          file.name
-        }" is longer than the ${MAX_SCRIPT.toLocaleString(
-          "en-US"
-        )} characters a song can hold.`;
-        this.$refs.alert.open();
-      };
+      const refuse = () =>
+        this.alert(
+          `"${file.name}" is longer than the ${MAX_SCRIPT.toLocaleString("en-US")} characters a song can hold.`
+        );
       // UTF-8 takes at most 3 bytes for each character counted here
       if (file.size > 3 * MAX_SCRIPT) return refuse();
       const script = (await file.text())
@@ -470,27 +461,16 @@ export default {
       const name = file.name.replace(/\.[^.]*$/, "").trim() || "untitled";
       this.openSong(add(name, script));
     },
-    // A link to one of the stack's songs, or to a shared one, opens it in
-    // the editor; one you shared opens as yours
+    // A link to a shared song opens it in the editor; one you shared opens
+    // as yours
     async openLink() {
-      let path;
-      try {
-        path = decodeURIComponent(location.pathname)
-          .split("/")
-          .filter(Boolean)
-          .pop();
-      } catch (e) {
-        return;
-      }
-      const original = Object.values(stock).find(s => slug(s.name) === path);
-      if (original) return this.openSong(original);
+      const path = location.pathname.split("/").filter(Boolean).pop();
       if (!SHARED.test(path)) return;
-      const yours = this.mine.list.find(s => s.shared && s.shared.id === path);
+      const yours = songs.list.find(s => s.shared && s.shared.id === path);
       try {
         this.openSong(yours || (await openShared(path)));
-      } catch (e) {
-        this.error = "That shared song couldn't be opened.";
-        this.$refs.alert.open();
+      } catch {
+        this.alert("That shared song couldn't be opened.");
       }
     },
     openSong(song) {
@@ -544,5 +524,5 @@ export default {
 </script>
 
 <style lang="scss">
-@import "main.scss";
+@use "main";
 </style>

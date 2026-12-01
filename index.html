@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <script>
+      // Google Analytics, counting the live site only
+      if (location.hostname === "johnhenry.tmbg.app") {
+        const id = "G-24V2RHKGY7";
+        const tag = document.createElement("script");
+        tag.async = true;
+        tag.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+        document.head.appendChild(tag);
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () {
+          dataLayer.push(arguments);
+        };
+        gtag("js", new Date());
+        gtag("config", id);
+      }
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>John_Henry_Sampler.stk</title>
+    <meta
+      name="description"
+      content="They Might Be Giants has just completed a new album, John Henry, which will be in the stores this August, but you don't have to wait until then to experience the twenty new songs (interpretive snippets in extremely crappy lo-fidelity) presented here for your listening enjoyment!"
+    />
+    <meta property="og:title" content="TMBG John Henry HyperCard Sampler" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://johnhenry.tmbg.app/" />
+    <meta property="og:image" content="https://johnhenry.tmbg.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:description"
+      content="They Might Be Giants has just completed a new album, John Henry, which will be in the stores this August, but you don't have to wait until then to experience the twenty new songs (interpretive snippets in extremely crappy lo-fidelity) presented here for your listening enjoyment!"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://johnhenry.tmbg.app/og.png" />
+    <meta name="theme-color" content="#ffffff" />
+  </head>
+  <body>
+    <noscript>
+      <strong
+        >This version of the They Might Be Giants John Henry HyperCard Sampler
+        doesn't work properly without JavaScript enabled. Hey, at least it's not
+        Flash!</strong
+      >
+    </noscript>
+    <div id="root"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

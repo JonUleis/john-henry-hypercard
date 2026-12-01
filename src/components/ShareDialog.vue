@@ -38,6 +38,7 @@ const MESSAGES = {
 // has stored it, with the song as a text file beside it
 export default {
   name: "ShareDialog",
+  emits: ["save"],
   components: { MacAlert },
   props: {
     name: { type: String, required: true }
@@ -58,7 +59,7 @@ export default {
       try {
         const link = await url;
         if (this.url === url) Object.assign(this, { link, status: "ready" });
-      } catch (e) {
+      } catch {
         if (this.url === url) this.status = "failed";
       }
     },
@@ -66,7 +67,7 @@ export default {
       try {
         await navigator.clipboard.writeText(this.link);
         this.copied = true;
-      } catch (e) {
+      } catch {
         // The field is selected for a copy by hand
         this.$refs.field.focus();
       }
@@ -76,7 +77,8 @@ export default {
 </script>
 
 <style lang="scss">
-@import "../window";
+@use "sass:string";
+@use "../window" as *;
 
 .alert.share {
   width: 36em;
@@ -85,8 +87,8 @@ export default {
 .share__link {
   @include text-field;
   display: block;
-  height: calc(1.6em / 0.9);
-  margin-bottom: calc(1.6em / 0.9);
-  padding: 0 calc(0.3em / 0.9);
+  height: string.unquote("calc(1.6em / 0.9)");
+  margin-bottom: string.unquote("calc(1.6em / 0.9)");
+  padding: 0 string.unquote("calc(0.3em / 0.9)");
 }
 </style>

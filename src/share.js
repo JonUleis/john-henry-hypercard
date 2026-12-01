@@ -3,14 +3,6 @@ import { update } from "./songs";
 // A shared song's path: the seven base58 characters the worker names it by
 export const SHARED = /^[1-9A-HJ-NP-Za-km-z]{7}$/;
 
-// One of the stack's songs by name: "O, Do Not Forsake Me" is
-// o-do-not-forsake-me
-export const slug = name =>
-  name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-
 async function send(url, method, body) {
   const response = await fetch(url, { method, body: JSON.stringify(body) });
   const json = await response.json().catch(() => ({}));
@@ -25,7 +17,10 @@ const pending = new WeakMap();
 
 export function share(song) {
   if (!pending.has(song)) {
-    pending.set(song, store(song).finally(() => pending.delete(song)));
+    pending.set(
+      song,
+      store(song).finally(() => pending.delete(song))
+    );
   }
   return pending.get(song);
 }

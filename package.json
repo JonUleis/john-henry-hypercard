@@ -2,44 +2,36 @@
   "name": "john-henry-hypercard",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
   "scripts": {
-    "serve": "vue-cli-service serve --open",
-    "build": "vue-cli-service build",
-    "lint": "vue-cli-service lint"
+    "serve": "vite --open",
+    "serve:https": "vite --mode https --host",
+    "build": "vite build",
+    "lint": "eslint --fix ."
   },
   "dependencies": {
-    "core-js": "^3.3.2",
     "ismobilejs": "^1.0.3",
     "normalize.css": "^8.0.1",
-    "vue": "^2.6.10"
+    "vue": "^3.5"
   },
   "devDependencies": {
-    "@vue/cli-plugin-babel": "^4.0.0",
-    "@vue/cli-plugin-eslint": "^4.0.0",
-    "@vue/cli-service": "^4.0.0",
-    "@vue/eslint-config-prettier": "^5.0.0",
-    "babel-eslint": "^10.0.3",
-    "eslint": "^5.16.0",
-    "eslint-plugin-prettier": "^3.1.1",
-    "eslint-plugin-vue": "^5.0.0",
-    "prettier": "^1.18.2",
-    "sass": "^1.19.0",
-    "sass-loader": "^8.0.0",
-    "vue-template-compiler": "^2.6.10"
-  },
-  "eslintConfig": {
-    "root": true,
-    "env": {
-      "node": true
-    },
-    "extends": [
-      "plugin:vue/essential",
-      "@vue/prettier"
-    ],
-    "rules": {},
-    "parserOptions": {
-      "parser": "babel-eslint"
-    }
+    "@eslint/js": "^10",
+    "@vitejs/plugin-basic-ssl": "^2.3.0",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "autoprefixer": "^10.7.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-vue": "^10.12.1",
+    "globals": "^17.14.0",
+    "prettier": "^3.10.1",
+    "sass": "^1.108.2",
+    "vite": "^8.4.0",
+    "vue-eslint-parser": "^10.4.2",
+    "wrangler": "^4.169.1"
   },
   "postcss": {
     "plugins": {
@@ -47,7 +39,6 @@
     }
   },
   "browserslist": [
-    "> 1%",
-    "last 2 versions"
+    "baseline widely available"
   ]
 }
