@@ -116,8 +116,10 @@ export default {
       const [ax, ay] = map(0, 0);
       const { clientWidth, clientHeight } = document.documentElement;
       const [bx, by] = map(clientWidth, clientHeight);
-      const right = this.clear
-        ? map(this.clear.getBoundingClientRect().left, 0)[0]
+      const c = this.clear?.getBoundingClientRect();
+      // The icons' edge nearest the card, whichever way the stage is turned
+      const right = c
+        ? Math.min(map(c.left, c.top)[0], map(c.right, c.bottom)[0])
         : Math.max(ax, bx);
       return {
         left: Math.ceil(Math.min(ax, bx)),

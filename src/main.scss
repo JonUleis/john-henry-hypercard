@@ -92,7 +92,7 @@ body,
   // As large as fits beside the desktop's icons and above the footer, shadow
   // included, from 1x up; src/fit.js rounds it to a size that draws crisp
   font-size: string.unquote(
-    "max(10px, min((100vw - #{$margin}) / #{$wide}, (100vh - #{$footer}) / #{$tall}))"
+    "max(10px, min((100vw - #{$margin}) / #{$wide}, (100svh - #{$footer}) / #{$tall}))"
   );
   min-height: 434px;
   // The card at 1x, its margin and the icons
@@ -158,8 +158,12 @@ body,
       font-size: 2.6vw;
     }
 
+    // Held sideways, as tall as the screen allows while it leaves room on
+    // either side for the desktop's icons and the credits turned beside them
     @media (min-aspect-ratio: 1/1) {
-      font-size: 2.3vh;
+      font-size: string.unquote(
+        "min(2.3svh, (100vw - 2 * var(--credits)) / #{math.div($card-width + 2 * ($shadow + $icon-inset + $icons), 1em)})"
+      );
     }
   }
 }
@@ -392,14 +396,25 @@ body,
   row-gap: 0.8em;
   top: $icon-inset;
 
-  // On a phone the desktop turns with the card, so its icons sit beside the
-  // card on the stage, past its shadow
+  // A phone held upright turns the card, and the desktop with it, so its icons
+  // sit beside the card on the stage, past its shadow
   &--stage {
     flex-flow: column wrap;
     left: string.unquote("calc(100% + #{$icon-inset + $shadow})");
     max-height: 100%;
     right: auto;
     top: 0;
+
+    // Held sideways the screen is the desktop again: its top right corner, at
+    // the card's scale, clear of the credits turned along the right edge
+    @media (min-aspect-ratio: 1/1) {
+      flex-flow: column wrap-reverse;
+      left: auto;
+      max-height: calc(100% - #{2 * $icon-inset});
+      position: fixed;
+      right: calc(var(--credits) + #{$icon-inset});
+      top: $icon-inset;
+    }
   }
 }
 
@@ -450,10 +465,10 @@ footer {
     @media (min-aspect-ratio: 1/1) {
       bottom: 0;
       position: absolute;
-      right: -100vh;
+      right: -100svh;
       transform-origin: 0 100%;
       transform: rotate(-90deg);
-      width: 100vh;
+      width: 100svh;
     }
 
     @media (min-aspect-ratio: 1/1) and (max-height: 599px) {

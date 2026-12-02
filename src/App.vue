@@ -5,7 +5,12 @@
     </header>
     <icon-column v-if="!mobile" ref="icons" :icons="icons" />
     <div ref="stage" class="stage">
-      <icon-column v-if="mobile" class="desktop--stage" :icons="icons" />
+      <icon-column
+        v-if="mobile"
+        ref="icons"
+        class="desktop--stage"
+        :icons="icons"
+      />
       <mac-window
         class="hypercard"
         v-model:rect="card"
@@ -376,12 +381,22 @@ export default {
     this.player = new Player();
   },
   mounted() {
-    this.iconColumn = this.$refs.icons ? this.$refs.icons.$el : null;
+    this.iconColumn = this.$refs.icons.$el;
     const pieces = [this.$refs.stage, ...this.$refs.footer.children];
     // An icon's name an odd number of pixels wide, centered, lands between two,
     // and it changes width as its font loads
     const names = [...this.$el.querySelectorAll(".desktop-icon span")];
+    // However many lines the credits wrap to, for the phone held sideways that
+    // turns them along the right edge; set before the first layout the
+    // windows place themselves by
+    const credits = () =>
+      this.$el.style.setProperty(
+        "--credits",
+        `${this.$refs.footer.offsetHeight}px`
+      );
+    credits();
     const refit = () => {
+      credits();
       // Phones size the card to the screen instead; a crisp size would shrink it
       if (!this.mobile) fit(this.$el);
       [...pieces, ...names].forEach(snap);
