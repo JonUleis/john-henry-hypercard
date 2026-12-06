@@ -305,6 +305,9 @@ export default {
     // The section the last note sounded in
     this.left = null;
     this.still = matchMedia("(prefers-reduced-motion: reduce)");
+    // Following a song the card started, rather than one played here
+    this.joined = false;
+    this.listener = { onNote: this.onNote, onEnd: this.finish };
   },
   mounted() {
     this.scroller = this.$refs.scroller;
@@ -318,12 +321,12 @@ export default {
     this.$nextTick(() => this.$refs.input.setSelectionRange(0, 0));
     if (refocus) this.$refs.songs.focus();
     refocus = false;
+    this.join();
   },
   beforeUnmount() {
     this.halt();
     this.resized.disconnect();
-    // The player may be another window's by now
-    if (this.playing) this.player.stop();
+    this.letGo();
   },
 
   methods: {
@@ -359,15 +362,37 @@ export default {
         }
       });
       this.reset();
-      this.played = {};
-      this.seen = new Set();
+      this.unmark();
       this.playing = true;
+    },
+    // Opened on the song the card is playing, it lights the note sounding and
+    // marks the ones before it played, as if it had been open all along
+    join() {
+      this.unmark();
+      this.catchingUp = true;
+      this.joined = this.player.join(this.script, this.listener);
+      this.catchingUp = false;
+      this.playing = this.joined;
+      if (this.joined) this.$nextTick(this.follow);
     },
     stop() {
       this.player.stop();
     },
+    // The card's song plays on without this window; its own song ends, unless
+    // the player has moved on to another window's
+    letGo() {
+      if (this.joined) {
+        this.player.leave(this.listener);
+        this.finish();
+      } else if (this.playing) this.player.stop();
+    },
+    unmark() {
+      this.played = {};
+      this.seen = new Set();
+    },
     finish() {
       this.playing = false;
+      this.joined = false;
       this.reset();
     },
     reset() {
@@ -409,7 +434,7 @@ export default {
           ? [Math.max(top, ...before), Math.min(bottom, ...after)]
           : null
       };
-      this.$nextTick(this.follow);
+      if (!this.catchingUp) this.$nextTick(this.follow);
     },
 
     // Brings in a sent handler whole when it fits, or else the part between
@@ -498,7 +523,7 @@ export default {
     },
 
     edit(e) {
-      if (this.playing) this.stop();
+      this.letGo();
       this.played = {};
       this.$emit("edit", e.target.value);
     },

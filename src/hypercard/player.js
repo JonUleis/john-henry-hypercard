@@ -63,19 +63,21 @@ export default class Player {
     return this.scope;
   }
 
-  async play(script, { onNote = () => {}, onEnd = () => {}, onError }) {
+  // Whoever starts a song, and any window that joins it, hears of its notes
+  // and its end through { onNote, onEnd, onError }, each optional
+  async play(script, listener) {
     this.stop();
     const session = {
       id: ++this.sessions,
+      source: script,
       script: run(script, sounds),
       events: new Map(),
       queued: 0,
       playhead: 0,
       started: [],
+      heard: [],
       done: false,
-      onNote,
-      onEnd,
-      onError
+      listeners: [listener]
     };
     this.session = session;
     try {
@@ -85,8 +87,9 @@ export default class Player {
       // secure page (https or localhost) and a current browser
       console.error(e);
       if (this.session !== session) return;
-      this.session = null;
-      onError(new Error("Couldn't load sound."));
+      this.stop();
+      const error = new Error("Couldn't load sound.");
+      session.listeners.forEach(l => l.onError?.(error));
       return;
     }
     if (this.session !== session) return;
@@ -94,13 +97,28 @@ export default class Player {
     this.frame = requestAnimationFrame(this.draw);
   }
 
-  // Ends whatever is playing, and tells whoever started it
+  // Follows what is playing, if it is this very script, from its first note,
+  // so the listener catches up to the one sounding as if it had been there
+  join(script, listener) {
+    const s = this.session;
+    if (!s || s.source !== script) return false;
+    s.listeners.push(listener);
+    s.heard.forEach(event => listener.onNote?.(event));
+    return true;
+  }
+
+  leave(listener) {
+    const s = this.session;
+    if (s) s.listeners = s.listeners.filter(l => l !== listener);
+  }
+
+  // Ends whatever is playing, and tells everyone following it
   stop() {
     if (this.node) this.node.port.postMessage({ type: "stop" });
     cancelAnimationFrame(this.frame);
     const ended = this.session;
     this.session = null;
-    if (ended) ended.onEnd();
+    if (ended) ended.listeners.forEach(l => l.onEnd?.());
   }
 
   pump() {
@@ -112,7 +130,7 @@ export default class Player {
         step = s.script.next();
       } catch (error) {
         this.stop();
-        s.onError(error);
+        s.listeners.forEach(l => l.onError?.(error));
         return;
       }
       if (step.done) {
@@ -162,11 +180,13 @@ export default class Player {
     if (!s) return;
     const now = this.audibleTime();
     while (s.started.length && s.started[0].time <= now) {
-      s.onNote(s.started.shift().event);
+      const { event } = s.started.shift();
+      s.heard.push(event);
+      s.listeners.forEach(l => l.onNote?.(event));
     }
     if (s.end !== undefined && now >= s.end) {
       this.session = null;
-      s.onEnd();
+      s.listeners.forEach(l => l.onEnd?.());
       return;
     }
     this.frame = requestAnimationFrame(this.draw);

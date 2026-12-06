@@ -101,8 +101,10 @@ body,
   position: relative;
   text-align: center;
 
+  // The card waits out its song; the desktop and the other windows don't
   &.playing {
-    * {
+    .hypercard,
+    .hypercard * {
       cursor: wait;
     }
 

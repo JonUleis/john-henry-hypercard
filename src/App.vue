@@ -217,6 +217,7 @@ import ReadMeWindow from "./components/ReadMeWindow.vue";
 import SamplesWindow from "./components/SamplesWindow.vue";
 import ScriptWindow from "./components/ScriptWindow.vue";
 import Player from "./hypercard/player";
+import { format } from "./hypercard/hypertalk";
 import art from "./hypercard/art.json";
 import { at, box } from "./mac";
 import fit from "./fit";
@@ -234,9 +235,12 @@ import songs, {
 } from "./songs";
 import { SHARED, open as openShared, unshare } from "./share";
 
-// Kept raw, so a song the editor holds is still the one here
+// Kept raw, so a song the editor holds is still the one here, and indented
+// as the editor shows it, so the card plays the very text the editor lights
 const stock = {};
-stack.songs.forEach(song => (stock[song.name] = markRaw(song)));
+stack.songs.forEach(
+  song => (stock[song.name] = markRaw({ ...song, script: format(song.script) }))
+);
 // The stack's songs in the album's running order; Nyquil Driver came out as
 // AKA Driver
 const ALBUM = [
@@ -444,11 +448,17 @@ export default {
         onError: error => this.alert(error.message)
       });
     },
-    // The editor opens on the song it last showed, or the album's first
-    // track, as HyperCard opened straight onto a script
+    // The editor opens on the song the card is playing, or else the one it
+    // last showed, or the album's first track, as HyperCard opened straight
+    // onto a script
     openWindow(name) {
       if (name === "editor" && !this.isOpen(name)) {
-        this.openSong(this.song || recall() || ALBUM[0]);
+        this.openSong(
+          (this.current && stock[this.current]) ||
+            this.song ||
+            recall() ||
+            ALBUM[0]
+        );
       } else {
         this.front(name);
       }
