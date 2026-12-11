@@ -1,7 +1,7 @@
 // Shared songs: POST /api/songs stores one and returns its link's id with a
 // key; GET /api/songs/:id reads it; PUT /api/songs/:id with the key changes it,
 // and DELETE with the key takes it down.
-// The site's own files come from the assets binding before this runs.
+// Files come straight from the assets; every path without a dot runs here.
 
 // Base58: no 0, O, I or l to misread in a link
 const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
@@ -129,11 +129,44 @@ async function remove(request, env, id) {
   return new Response(null, { status: 204 });
 }
 
+// A song's link unfurls with its name, so a post shows what was shared
+async function songPage(url, env, id) {
+  const [page, song] = await Promise.all([
+    env.ASSETS.fetch(new URL("/", url)),
+    // Without the database the page still opens, and says what went wrong
+    env.DB.prepare("SELECT name FROM songs WHERE id = ?")
+      .bind(id)
+      .first()
+      .catch(() => null)
+  ]);
+  if (!song) return page;
+  const title = `“${song.name}” - John Henry HyperCard Sampler`;
+  const description =
+    "A custom song written in the HyperCard Script Editor using TMBG samples.";
+  const set = value => ({ element: e => e.setAttribute("content", value) });
+  const response = new HTMLRewriter()
+    .on('meta[property="og:title"]', set(title))
+    .on('meta[property="og:url"]', set(`${url.origin}/${id}`))
+    .on('meta[name="description"]', set(description))
+    .on('meta[property="og:description"]', set(description))
+    .transform(page);
+  // Its author can rename it at any time
+  response.headers.set("cache-control", "no-cache");
+  return response;
+}
+
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
+    const link = pathname.slice(1);
+    if (ID.test(link)) return songPage(url, env, link);
     const match = pathname.match(/^\/api\/songs(?:\/([^/]+))?$/);
-    if (!match) return json({ error: "Not found" }, 404);
+    if (!match) {
+      return pathname.startsWith("/api/")
+        ? json({ error: "Not found" }, 404)
+        : env.ASSETS.fetch(request);
+    }
     const [, id] = match;
     if (id !== undefined && !ID.test(id)) {
       return json({ error: "No such song" }, 404);

@@ -13,6 +13,11 @@ export default [
     files: ["public/sound-manager.js"],
     languageOptions: { globals: globals.audioWorklet }
   },
-  { files: ["worker/**"], languageOptions: { globals: globals.worker } },
+  {
+    files: ["worker/**"],
+    languageOptions: {
+      globals: { ...globals.worker, HTMLRewriter: "readonly" }
+    }
+  },
   { files: ["*.config.js"], languageOptions: { globals: globals.node } }
 ];
